@@ -224,12 +224,12 @@
       "sex": "F",
       "mouseCount": 1,
       "dob": "2025-12-20",
-      "status": "active",
+      "status": "weaning",
       "hasBreed": true,
       "dlarId": "114545",
       "litterHistory": [
         {
-          "litterId": "L016",
+          "litterId": "L019",
           "birthDate": "2026-06-25",
           "numPups": null
         }
@@ -330,7 +330,7 @@
       "sex": "M",
       "mouseCount": 1,
       "dob": "2025-11-27",
-      "status": "mating",
+      "status": "active",
       "hasBreed": true,
       "dlarId": "119330",
       "litterHistory": [],
@@ -354,11 +354,6 @@
       "hasBreed": true,
       "dlarId": "112999",
       "litterHistory": [
-        {
-          "litterId": "L016",
-          "birthDate": null,
-          "numPups": null
-        },
         {
           "litterId": "L016",
           "birthDate": "2026-06-25",
@@ -399,23 +394,17 @@
       "id": "C019",
       "strain": "B",
       "sex": "F",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-08-03",
-      "status": "mating",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "104931",
-      "litterHistory": [
-        {
-          "litterId": "L018",
-          "birthDate": null,
-          "numPups": null
-        }
-      ],
+      "litterHistory": [],
       "parentLitterId": null,
-      "notes": "",
+      "notes": "Euthanized due to dystocia.",
       "createdAt": "2026-05-15",
       "activationDate": "2025-08-24",
-      "deactivationDate": null,
+      "deactivationDate": "2026-07-13",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -455,11 +444,6 @@
           "litterId": "L012",
           "birthDate": "2026-05-18",
           "numPups": 3
-        },
-        {
-          "litterId": "L017",
-          "birthDate": null,
-          "numPups": null
         },
         {
           "litterId": "L017",
@@ -618,9 +602,9 @@
       "id": "C028",
       "strain": "AB",
       "sex": "F",
-      "mouseCount": 3,
+      "mouseCount": 0,
       "dob": "2026-04-22",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "123255",
       "litterHistory": [],
@@ -628,7 +612,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2026-05-13",
-      "deactivationDate": null,
+      "deactivationDate": "2026-06-30",
       "experimentId": "EXP002",
       "isDeleted": false,
       "deletedNote": "",
@@ -638,9 +622,9 @@
       "id": "C029",
       "strain": "AB",
       "sex": "M",
-      "mouseCount": 3,
+      "mouseCount": 0,
       "dob": "2026-04-22",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "123256",
       "litterHistory": [],
@@ -648,7 +632,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2026-05-13",
-      "deactivationDate": null,
+      "deactivationDate": "2026-06-30",
       "experimentId": "EXP002",
       "isDeleted": false,
       "deletedNote": "",
@@ -1224,7 +1208,7 @@
         "C011"
       ],
       "setupDate": "2026-06-05",
-      "status": "birthed",
+      "status": "retired",
       "lastStatusUpdate": "2026-07-13",
       "litterIds": [
         "L016"
@@ -1239,7 +1223,7 @@
         "C021"
       ],
       "setupDate": "2026-06-08",
-      "status": "birthed",
+      "status": "retired",
       "lastStatusUpdate": "2026-07-13",
       "litterIds": [
         "L017"
@@ -1297,6 +1281,122 @@
     }
   ],
   "auditLog": [
+    {
+      "id": "LOGMRJGM3ES",
+      "timestamp": "2026-07-13T16:51:35.236Z",
+      "type": "cage_edited",
+      "description": "Edited cage C029 — Deactivation Date: \"—\" → \"2026-06-30\"",
+      "cageIds": [
+        "C029"
+      ]
+    },
+    {
+      "id": "LOGMRJGLUNO",
+      "timestamp": "2026-07-13T16:51:23.892Z",
+      "type": "cage_edited",
+      "description": "Edited cage C028 — Deactivation Date: \"—\" → \"2026-06-30\"",
+      "cageIds": [
+        "C028"
+      ]
+    },
+    {
+      "id": "LOGMRJGL8ZS",
+      "timestamp": "2026-07-13T16:50:55.816Z",
+      "type": "cage_retired",
+      "description": "Retired/euthanized cage C029",
+      "cageIds": [
+        "C029"
+      ]
+    },
+    {
+      "id": "LOGMRJGL6QG",
+      "timestamp": "2026-07-13T16:50:52.888Z",
+      "type": "cage_retired",
+      "description": "Retired/euthanized cage C028",
+      "cageIds": [
+        "C028"
+      ]
+    },
+    {
+      "id": "LOGMRJGKH8B",
+      "timestamp": "2026-07-13T16:50:19.835Z",
+      "type": "breeding_refresh",
+      "description": "Refreshed breeding status for 4 cage(s): C011, C017, C019, C021",
+      "cageIds": [
+        "C011",
+        "C017",
+        "C019",
+        "C021"
+      ]
+    },
+    {
+      "id": "LOGMRJGKDA7",
+      "timestamp": "2026-07-13T16:50:14.719Z",
+      "type": "cage_edited",
+      "description": "Edited cage C019 — Deactivation Date: \"—\" → \"2026-07-13\" | Notes: \"—\" → \"Euthanized due to dystocia.\"",
+      "cageIds": [
+        "C019"
+      ]
+    },
+    {
+      "id": "LOGMRJGJVEA",
+      "timestamp": "2026-07-13T16:49:51.538Z",
+      "type": "cage_retired",
+      "description": "Retired/euthanized cage C019",
+      "cageIds": [
+        "C019"
+      ]
+    },
+    {
+      "id": "LOGMRJGJRBY",
+      "timestamp": "2026-07-13T16:49:46.270Z",
+      "type": "cage_edited",
+      "description": "Edited cage C016 — Status: \"Mating\" → \"Active\"",
+      "cageIds": [
+        "C016"
+      ]
+    },
+    {
+      "id": "LOGMRJGE3QA",
+      "timestamp": "2026-07-13T16:45:22.402Z",
+      "type": "cage_edited",
+      "description": "Edited cage C011 — Status: \"Active\" → \"Weaning\"",
+      "cageIds": [
+        "C011"
+      ]
+    },
+    {
+      "id": "LOGMRJGDVMT",
+      "timestamp": "2026-07-13T16:45:11.909Z",
+      "type": "cage_edited",
+      "description": "Edited cage C021 — Status: \"Active\" → \"Weaning\"",
+      "cageIds": [
+        "C021"
+      ]
+    },
+    {
+      "id": "LOGMRJGDB8Z",
+      "timestamp": "2026-07-13T16:44:45.491Z",
+      "type": "cage_edited",
+      "description": "Edited cage C017 — Status: \"Active\" → \"Weaning\"",
+      "cageIds": [
+        "C017"
+      ]
+    },
+    {
+      "id": "LOGMRJGCUKS",
+      "timestamp": "2026-07-13T16:44:23.884Z",
+      "type": "pair_updated",
+      "description": "Pair MP007 status: \"birthed\" → \"retired\"",
+      "cageIds": []
+    },
+    {
+      "id": "LOGMRJGCT2W",
+      "timestamp": "2026-07-13T16:44:21.944Z",
+      "type": "pair_updated",
+      "description": "Pair MP006 status: \"birthed\" → \"retired\"",
+      "cageIds": []
+    },
     {
       "id": "LOGMRJGC80U",
       "timestamp": "2026-07-13T16:43:54.654Z",
@@ -2949,5 +3049,5 @@
     "notifyLowColony": true,
     "notifyCost": false
   },
-  "savedAt": "2026-07-13T16:43:59.573Z"
+  "savedAt": "2026-07-13T16:54:41.697Z"
 }
