@@ -224,10 +224,16 @@
       "sex": "F",
       "mouseCount": 1,
       "dob": "2025-12-20",
-      "status": "pregnant",
-      "hasBreed": false,
+      "status": "active",
+      "hasBreed": true,
       "dlarId": "114545",
-      "litterHistory": [],
+      "litterHistory": [
+        {
+          "litterId": "L016",
+          "birthDate": "2026-06-25",
+          "numPups": null
+        }
+      ],
       "parentLitterId": "L005",
       "notes": "1 litter, ate pups 5/16",
       "createdAt": "2026-05-15",
@@ -344,13 +350,18 @@
       "sex": "F",
       "mouseCount": 1,
       "dob": "2025-11-27",
-      "status": "pregnant",
-      "hasBreed": false,
+      "status": "weaning",
+      "hasBreed": true,
       "dlarId": "112999",
       "litterHistory": [
         {
           "litterId": "L016",
           "birthDate": null,
+          "numPups": null
+        },
+        {
+          "litterId": "L016",
+          "birthDate": "2026-06-25",
           "numPups": null
         }
       ],
@@ -436,8 +447,8 @@
       "sex": "F",
       "mouseCount": 1,
       "dob": "2025-11-27",
-      "status": "pregnant",
-      "hasBreed": false,
+      "status": "weaning",
+      "hasBreed": true,
       "dlarId": "120289",
       "litterHistory": [
         {
@@ -448,6 +459,11 @@
         {
           "litterId": "L017",
           "birthDate": null,
+          "numPups": null
+        },
+        {
+          "litterId": "L017",
+          "birthDate": "2026-07-02",
           "numPups": null
         }
       ],
@@ -1057,13 +1073,13 @@
       "motherCageId": "C017",
       "fatherCageId": "C018",
       "matingPairId": "MP006",
-      "birthDate": null,
-      "weanDate": null,
+      "birthDate": "2026-06-25",
+      "weanDate": "2026-07-16",
       "expectedBirthDate": "2026-07-10",
       "numPups": null,
       "numMales": null,
       "numFemales": null,
-      "status": "gestating",
+      "status": "born",
       "offspringCageIds": [],
       "notes": ""
     },
@@ -1073,13 +1089,13 @@
       "motherCageId": "C021",
       "fatherCageId": "C013",
       "matingPairId": "MP007",
-      "birthDate": null,
-      "weanDate": null,
+      "birthDate": "2026-07-02",
+      "weanDate": "2026-07-23",
       "expectedBirthDate": "2026-07-13",
       "numPups": null,
       "numMales": null,
       "numFemales": null,
-      "status": "gestating",
+      "status": "born",
       "offspringCageIds": [],
       "notes": ""
     },
@@ -1096,6 +1112,25 @@
       "numMales": null,
       "numFemales": null,
       "status": "gestating",
+      "offspringCageIds": [],
+      "notes": "",
+      "deleted": true,
+      "deletedReason": "Litter lost to dystocia",
+      "deletedAt": "2026-07-13"
+    },
+    {
+      "id": "L019",
+      "strain": "B",
+      "motherCageId": "C011",
+      "fatherCageId": "C018",
+      "matingPairId": null,
+      "birthDate": "2026-06-25",
+      "weanDate": "2026-07-16",
+      "expectedBirthDate": "2026-06-25",
+      "numPups": null,
+      "numMales": null,
+      "numFemales": null,
+      "status": "born",
       "offspringCageIds": [],
       "notes": ""
     }
@@ -1189,8 +1224,8 @@
         "C011"
       ],
       "setupDate": "2026-06-05",
-      "status": "pregnant",
-      "lastStatusUpdate": "2026-06-24",
+      "status": "birthed",
+      "lastStatusUpdate": "2026-07-13",
       "litterIds": [
         "L016"
       ]
@@ -1204,8 +1239,8 @@
         "C021"
       ],
       "setupDate": "2026-06-08",
-      "status": "pregnant",
-      "lastStatusUpdate": "2026-06-24",
+      "status": "birthed",
+      "lastStatusUpdate": "2026-07-13",
       "litterIds": [
         "L017"
       ]
@@ -1219,12 +1254,12 @@
         "C019"
       ],
       "setupDate": "2026-06-15",
-      "status": "waiting",
+      "status": "retired",
       "lastStatusUpdate": "2026-06-24",
       "litterIds": [
         "L018"
       ],
-      "notes": ""
+      "notes": "Female had dystocia"
     }
   ],
   "experiments": [
@@ -1262,6 +1297,65 @@
     }
   ],
   "auditLog": [
+    {
+      "id": "LOGMRJGC80U",
+      "timestamp": "2026-07-13T16:43:54.654Z",
+      "type": "litter_updated",
+      "description": "Updated litter L016 — Status: \"gestating\" → \"born\" | Birth Date: \"—\" → \"2026-06-25\" | Wean Date: \"—\" → \"2026-07-16\"",
+      "cageIds": [
+        "C017",
+        "C018"
+      ]
+    },
+    {
+      "id": "LOGMRJGBUTN",
+      "timestamp": "2026-07-13T16:43:37.547Z",
+      "type": "litter_updated",
+      "description": "Updated litter L017 — Status: \"gestating\" → \"born\" | Birth Date: \"—\" → \"2026-07-02\" | Wean Date: \"—\" → \"2026-07-23\"",
+      "cageIds": [
+        "C021",
+        "C013"
+      ]
+    },
+    {
+      "id": "LOGMRJGBBP1",
+      "timestamp": "2026-07-13T16:43:12.757Z",
+      "type": "litter_added",
+      "description": "Added litter L019 (Cdx2Cre)",
+      "cageIds": [
+        "C011",
+        "C018"
+      ]
+    },
+    {
+      "id": "LOGMRJG967T",
+      "timestamp": "2026-07-13T16:41:32.345Z",
+      "type": "cage_edited",
+      "description": "Edited cage C011 — Status: \"Pregnant\" → \"Active\"",
+      "cageIds": [
+        "C011"
+      ]
+    },
+    {
+      "id": "LOGMRJG85MB",
+      "timestamp": "2026-07-13T16:40:44.915Z",
+      "type": "litter_deleted",
+      "description": "Deleted litter L018: Litter lost to dystocia",
+      "cageIds": [
+        "C019",
+        "C016"
+      ]
+    },
+    {
+      "id": "LOGMRJG7JR6",
+      "timestamp": "2026-07-13T16:40:16.578Z",
+      "type": "pair_edited",
+      "description": "Edited pair MP008 — Status: \"waiting\" → \"retired\" | Notes: \"—\" → \"Female had dystocia\"",
+      "cageIds": [
+        "C016",
+        "C019"
+      ]
+    },
     {
       "id": "LOGMR0YGFVF",
       "timestamp": "2026-06-30T18:03:27.195Z",
@@ -2855,5 +2949,5 @@
     "notifyLowColony": true,
     "notifyCost": false
   },
-  "savedAt": "2026-06-30T18:03:30.350Z"
+  "savedAt": "2026-07-13T16:43:59.573Z"
 }
