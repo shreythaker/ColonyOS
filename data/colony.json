@@ -696,13 +696,13 @@
       "dlarId": "124383",
       "strain": "AB",
       "sex": "F",
-      "mouseCount": 2,
+      "mouseCount": 0,
       "dob": "2026-05-05",
       "activationDate": "2026-05-26",
       "parentLitterId": "L011",
       "notes": "Plan to sacrifice at 5 wks of age.",
       "id": "C033",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "litterHistory": [],
       "createdAt": "2026-05-27",
@@ -713,13 +713,13 @@
       "dlarId": "124382",
       "strain": "AB",
       "sex": "M",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2026-05-05",
       "activationDate": "2026-05-26",
       "parentLitterId": "L011",
       "notes": "Plan to sacrifice at 5 wks of age.",
       "id": "C034",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "litterHistory": [],
       "createdAt": "2026-05-27",
@@ -1281,6 +1281,16 @@
     }
   ],
   "auditLog": [
+    {
+      "id": "LOGMRL3RF8I",
+      "timestamp": "2026-07-14T20:27:21.186Z",
+      "type": "batch_retire",
+      "description": "Batch retired 2 cage(s): C033, C034",
+      "cageIds": [
+        "C033",
+        "C034"
+      ]
+    },
     {
       "id": "LOGMRJGM3ES",
       "timestamp": "2026-07-13T16:51:35.236Z",
@@ -3049,5 +3059,5 @@
     "notifyLowColony": true,
     "notifyCost": false
   },
-  "savedAt": "2026-07-13T16:54:41.697Z"
+  "savedAt": "2026-07-14T20:27:23.582Z"
 }
