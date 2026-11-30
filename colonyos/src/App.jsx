@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback, createContext, useContext, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback, createContext, useContext, useRef, useId } from "react";
 import {
   Download, Plus, X, Users, DollarSign, Settings, Baby, Search,
   Edit2, RefreshCw, AlertCircle, CheckCircle2, FlaskConical,
@@ -9,9 +9,20 @@ import {
 import * as XLSX from "xlsx";
 
 /* ═══════════════════════════ CONSTANTS ═══════════════════════════ */
-const TODAY    = new Date();
 const _p2      = n => String(n).padStart(2,"0");
-const todayStr = `${TODAY.getFullYear()}-${_p2(TODAY.getMonth()+1)}-${_p2(TODAY.getDate())}`;
+const _dateStr = d => `${d.getFullYear()}-${_p2(d.getMonth()+1)}-${_p2(d.getDate())}`;
+/* TODAY/todayStr are intentionally mutable: a dashboard left open overnight must not
+   keep reporting yesterday's ages and alerts. refreshToday() re-reads the clock and
+   reports whether the calendar day rolled over, so App can trigger a re-render. */
+let TODAY    = new Date();
+let todayStr = _dateStr(TODAY);
+const refreshToday = () => {
+  const now = new Date();
+  const str = _dateStr(now);
+  const rolled = str !== todayStr;
+  TODAY = now; todayStr = str;
+  return rolled;
+};
 const STORAGE_KEY = "colonyos_v2";
 
 const STRAIN_META = {
@@ -135,8 +146,20 @@ const INIT_SETTINGS = {
 };
 
 /* ═══════════════════════════ STORAGE ══════════════════════════════ */
+/* Returns {ok:true,savedAt} or {ok:false,error}. Never throws — but never silently
+   swallows either: a failed write (quota, private mode) must reach the UI, because the
+   user would otherwise believe their colony data was saved. */
 const saveState = (s) => {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({...s, savedAt:new Date().toISOString()})); } catch {}
+  const savedAt = new Date().toISOString();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({...s, savedAt}));
+    return {ok:true, savedAt};
+  } catch (e) {
+    const quota = e && (e.name==="QuotaExceededError" || e.code===22 || e.code===1014);
+    return {ok:false, error: quota
+      ? "Browser storage is full — export a backup and clear old audit logs."
+      : (e && e.message) || "Browser storage unavailable (private browsing?)."};
+  }
 };
 const loadState = () => {
   try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; }
@@ -164,10 +187,42 @@ const ghLoad = async () => {
   return res.json();
 };
 
-const ghSave = async (payload, pat) => {
+/* Thrown when the file on GitHub has moved on since this session loaded it.
+   Carries enough context for the UI to let the user decide what to do. */
+class GhConflictError extends Error {
+  constructor(remote, base){
+    super("Remote colony data has changed since this session loaded it.");
+    this.name = "GhConflictError";
+    this.remote = remote;   // parsed remote payload
+    this.remoteSavedAt = remote?.savedAt || null;
+    this.baseSavedAt = base || null;
+  }
+}
+
+/* Reads the file through the authenticated Contents API so we get the sha and the
+   body in one round-trip — the sha alone can't tell us whether we'd clobber someone. */
+const ghFetchMeta = async pat => {
+  const headers = {Authorization:`Bearer ${pat}`,Accept:"application/vnd.github+json"};
+  const r = await fetch(`${ghApiUrl}?ref=${GH_BRANCH}&t=${Date.now()}`,{headers});
+  if(r.status===404) return {sha:null, data:null};       // first-ever push
+  if(!r.ok){ const e=await r.json().catch(()=>({})); throw new Error(e.message||`HTTP ${r.status}`); }
+  const j = await r.json();
+  let data = null;
+  try { data = JSON.parse(decodeURIComponent(escape(atob((j.content||"").replace(/s/g,""))))); } catch {}
+  return {sha:j.sha||null, data};
+};
+
+/* baseSavedAt = the savedAt this session last loaded or pushed. If the remote has a
+   different savedAt, another device pushed in between and a blind PUT would destroy
+   that work, so we refuse and raise a conflict. force:true overrides after the user
+   has been shown the choice. */
+const ghSave = async (payload, pat, {baseSavedAt=null, force=false}={}) => {
+  const {sha, data:remote} = await ghFetchMeta(pat);
+  if(!force && remote){
+    const remoteSavedAt = remote.savedAt || null;
+    if(remoteSavedAt !== baseSavedAt) throw new GhConflictError(remote, baseSavedAt);
+  }
   const headers = {Authorization:`Bearer ${pat}`,Accept:"application/vnd.github+json","Content-Type":"application/json"};
-  let sha;
-  try { const r=await fetch(ghApiUrl,{headers}); if(r.ok) sha=(await r.json()).sha; } catch {}
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,2))));
   const body = {message:"Update colony data",content,branch:GH_BRANCH,...(sha?{sha}:{})};
   const r = await fetch(ghApiUrl,{method:"PUT",headers,body:JSON.stringify(body)});
@@ -320,18 +375,110 @@ const TextArea = ({style={},...p}) => {
 };
 const Modal = ({title,onClose,children,width=480}) => {
   const C = useC();
+  const panelRef = useRef(null);
+  const titleId = useId();
+
+  /* Escape closes, and the panel takes focus on open so keyboard and screen-reader
+     users land inside the dialog rather than behind it. */
+  useEffect(()=>{
+    const onKey = e => { if(e.key==="Escape"){ e.stopPropagation(); onClose?.(); } };
+    document.addEventListener("keydown", onKey);
+    const prev = document.activeElement;
+    panelRef.current?.focus();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";   // don't scroll the page behind the dialog
+    return ()=>{
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      if(prev && prev.focus) prev.focus();
+    };
+  },[onClose]);
+
   return (
-    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.72)",zIndex:100,display:"flex",alignItems:"center",justifyContent:"center"}}>
-      <div style={{background:C.surf,border:`1px solid ${C.bdr2}`,borderRadius:14,width,maxWidth:"94vw",maxHeight:"88vh",overflowY:"auto"}}>
+    <div onMouseDown={e=>{ if(e.target===e.currentTarget) onClose?.(); }}
+      style={{position:"fixed",inset:0,background:"rgba(0,0,0,.72)",zIndex:100,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
+        className="cos-modal"
+        style={{background:C.surf,border:`1px solid ${C.bdr2}`,borderRadius:14,width,maxWidth:"94vw",maxHeight:"88vh",overflowY:"auto",outline:"none"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"18px 22px",borderBottom:`1px solid ${C.bdr}`}}>
-          <span style={{fontWeight:700,fontSize:16,color:C.txt}}>{title}</span>
-          <button onClick={onClose} style={{background:"none",border:"none",color:C.muted,cursor:"pointer",padding:4}}><X size={18}/></button>
+          <span id={titleId} style={{fontWeight:700,fontSize:16,color:C.txt}}>{title}</span>
+          <button onClick={onClose} aria-label="Close dialog"
+            style={{background:"none",border:"none",color:C.muted,cursor:"pointer",padding:4}}><X size={18}/></button>
         </div>
         <div style={{padding:22}}>{children}</div>
       </div>
     </div>
   );
 };
+
+/* ── Sync conflict dialog ──────────────────────────────────────────────────────
+   Shown when a push is refused because another device wrote newer data. Presents a
+   side-by-side record count so the choice is informed rather than a coin flip. */
+function SyncConflictModal({conflict, local, onOverwrite, onTakeRemote, onCancel}) {
+  const C = useC();
+  const r = conflict.remote || {};
+  const count = (o,k) => Array.isArray(o?.[k]) ? o[k].length : 0;
+  const rows = [
+    ["Cages",       count(local,"cages"),    count(r,"cages")],
+    ["Litters",     count(local,"litters"),  count(r,"litters")],
+    ["Mating pairs",count(local,"pairs"),    count(r,"pairs")],
+    ["Experiments", count(local,"experiments"), count(r,"experiments")],
+    ["Audit log",   count(local,"auditLog"), count(r,"auditLog")],
+  ];
+  const when = s => s ? new Date(s).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "unknown";
+  return (
+    <Modal title="Sync conflict" onClose={onCancel} width={560}>
+      <div style={{fontSize:13,color:C.txt,lineHeight:1.6,marginBottom:16}}>
+        Another device pushed colony data after this session loaded it. Pushing now would
+        erase that work, so nothing has been sent yet.
+      </div>
+      <div style={{display:"flex",gap:10,marginBottom:16,flexWrap:"wrap"}}>
+        <div style={{flex:1,minWidth:200,background:C.surf2,borderRadius:8,padding:"10px 14px"}}>
+          <div style={{fontSize:11,color:C.muted,fontWeight:700,textTransform:"uppercase",letterSpacing:.6}}>This device</div>
+          <div style={{fontSize:12,color:C.txt,marginTop:3}}>based on {when(conflict.baseSavedAt)}</div>
+        </div>
+        <div style={{flex:1,minWidth:200,background:C.surf2,borderRadius:8,padding:"10px 14px"}}>
+          <div style={{fontSize:11,color:C.warn,fontWeight:700,textTransform:"uppercase",letterSpacing:.6}}>On GitHub</div>
+          <div style={{fontSize:12,color:C.txt,marginTop:3}}>saved {when(conflict.remoteSavedAt)}</div>
+        </div>
+      </div>
+      <div style={{overflowX:"auto",marginBottom:18}}>
+        <table style={{width:"100%",borderCollapse:"collapse",fontSize:12.5}}>
+          <thead>
+            <tr>
+              <th scope="col" style={{textAlign:"left",padding:"6px 8px",color:C.muted,fontSize:11,textTransform:"uppercase",letterSpacing:.6,borderBottom:`1px solid ${C.bdr}`}}>Records</th>
+              <th scope="col" style={{textAlign:"right",padding:"6px 8px",color:C.muted,fontSize:11,textTransform:"uppercase",letterSpacing:.6,borderBottom:`1px solid ${C.bdr}`}}>This device</th>
+              <th scope="col" style={{textAlign:"right",padding:"6px 8px",color:C.muted,fontSize:11,textTransform:"uppercase",letterSpacing:.6,borderBottom:`1px solid ${C.bdr}`}}>GitHub</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label,a,b])=>(
+              <tr key={label}>
+                <th scope="row" style={{textAlign:"left",padding:"6px 8px",color:C.txt,fontWeight:500,borderBottom:`1px solid ${C.bdr}`}}>{label}</th>
+                <td style={{textAlign:"right",padding:"6px 8px",color:C.txt,fontFamily:"'IBM Plex Mono',monospace",borderBottom:`1px solid ${C.bdr}`}}>{a}</td>
+                <td style={{textAlign:"right",padding:"6px 8px",fontFamily:"'IBM Plex Mono',monospace",borderBottom:`1px solid ${C.bdr}`,
+                  color:a===b?C.txt:C.warn,fontWeight:a===b?400:700}}>{b}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div style={{fontSize:12,color:C.muted,background:C.surf2,borderRadius:8,padding:"10px 14px",marginBottom:18,lineHeight:1.6}}>
+        Export an Excel backup first if you are unsure — it captures this device's state
+        before either choice is applied.
+      </div>
+      <div style={{display:"flex",gap:10,justifyContent:"flex-end",flexWrap:"wrap"}}>
+        <button onClick={onCancel} style={btn({background:C.surf2,color:C.muted})}>Cancel</button>
+        <button onClick={onTakeRemote} style={btn({background:C.accent+"22",color:C.accent,border:`1px solid ${C.accent}44`})}>
+          <Download size={14}/>Discard mine, load GitHub
+        </button>
+        <button onClick={onOverwrite} style={btn({background:C.danger,color:"#fff"})}>
+          <AlertCircle size={14}/>Overwrite GitHub with mine
+        </button>
+      </div>
+    </Modal>
+  );
+}
 const SubTabs = ({tabs, active, onChange}) => {
   const C = useC();
   return (
@@ -1695,7 +1842,7 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
               <option value="All">All Sexes</option><option value="M">Male</option><option value="F">Female</option>
             </Select>
           </div>
-          <div style={{display:"flex",gap:8,alignItems:"center",flexDirection:"column",alignItems:"flex-end"}}>
+          <div style={{display:"flex",gap:8,flexDirection:"column",alignItems:"flex-end"}}>
             {selected.size>0&&(()=>{
               const selArr=[...selected].map(id=>cages.find(c=>c.id===id)).filter(Boolean);
               const hasRetired=selArr.some(c=>c.status==="euthanized"||c.status==="retired");
@@ -3336,27 +3483,46 @@ export default function App() {
   const [ghMsg,setGhMsg]               = useState("");
   const [ghLastSynced,setGhLastSynced] = useState(null);
   const [ghDirty,setGhDirty]           = useState(getStoredDirty);
+  const [storageErr,setStorageErr]     = useState(null);
+  const [ghConflict,setGhConflict]     = useState(null); // {remote, remoteSavedAt, baseSavedAt}
+  const [dayTick,setDayTick]           = useState(0);    // bumps when the calendar day rolls over
   const ghDirtyRef = useRef(getStoredDirty());
+  const ghLastSyncedRef = useRef(null);
   const C = darkMode ? DARK_C : LIGHT_C;
 
   const setGithubPat = useCallback(p => {
     setGithubPatState(p);
     if(p) storePatLocal(p); else clearStoredPat();
   },[]);
-  const _now = new Date();
-  const liveToday = `${_now.getFullYear()}-${_p2(_now.getMonth()+1)}-${_p2(_now.getDate())}`;
+
+  const applyData = useCallback(d => {
+    if(d.cages)        setCages(d.cages);
+    if(d.litters)      setLitters(d.litters);
+    if(d.pairs)        setMatingPairs(d.pairs);
+    if(d.experiments)  setExperiments(d.experiments);
+    if(d.auditLog)     setAuditLog(d.auditLog);
+    if(d.archivedLogs) setArchivedLogs(d.archivedLogs);
+    if(d.settings)     setSettings(d.settings);
+  },[]);
+
+  /* ── Roll the clock forward while the tab stays open ──
+     Checks once a minute, and whenever the tab regains focus, so an app left open
+     overnight recalculates ages, weaning countdowns and age-out alerts. */
+  useEffect(()=>{
+    const check = () => { if(refreshToday()) setDayTick(t=>t+1); };
+    const iv = setInterval(check, 60000);
+    const onFocus = () => check();
+    document.addEventListener("visibilitychange", onFocus);
+    window.addEventListener("focus", onFocus);
+    return ()=>{
+      clearInterval(iv);
+      document.removeEventListener("visibilitychange", onFocus);
+      window.removeEventListener("focus", onFocus);
+    };
+  },[]);
 
   /* ── Load from storage on mount ── */
   useEffect(()=>{
-    const applyData = d => {
-      if(d.cages)        setCages(d.cages);
-      if(d.litters)      setLitters(d.litters);
-      if(d.pairs)        setMatingPairs(d.pairs);
-      if(d.experiments)  setExperiments(d.experiments);
-      if(d.auditLog)     setAuditLog(d.auditLog);
-      if(d.archivedLogs) setArchivedLogs(d.archivedLogs);
-      if(d.settings)     setSettings(d.settings);
-    };
     // 1. Load localStorage immediately
     let localSavedAt = null;
     try {
@@ -3377,19 +3543,19 @@ export default function App() {
       if(shouldApply){ applyData(d); }
       if(pat){ setGhStatus("synced"); setGhLastSynced(d.savedAt||null); setGhDirty(false); }
     }).catch(()=>{ if(pat) setGhStatus(null); });
-  },[]);
+  },[applyData]);
 
   /* ── Persist on every state change after initial load ── */
   useEffect(()=>{
     if(!loaded) return;
-    try {
-      saveState({cages,litters,pairs:matingPairs,experiments,auditLog,archivedLogs,settings});
-      setStorageOk(true);
-    } catch {}
+    const res = saveState({cages,litters,pairs:matingPairs,experiments,auditLog,archivedLogs,settings});
+    setStorageOk(res.ok);
+    setStorageErr(res.ok ? null : res.error);
   },[loaded,cages,litters,matingPairs,experiments,auditLog,archivedLogs,settings]);
 
   /* ── Keep ghDirtyRef current and persist to localStorage ── */
   useEffect(()=>{ ghDirtyRef.current = ghDirty; setStoredDirty(ghDirty); },[ghDirty]);
+  useEffect(()=>{ ghLastSyncedRef.current = ghLastSynced; },[ghLastSynced]);
 
   /* ── Warn before tab close if there are unsaved GitHub changes ── */
   useEffect(()=>{
@@ -3410,30 +3576,53 @@ export default function App() {
     setGhDirty(true);
   },[]);
 
-  const doGitHubSave = useCallback(async()=>{
+  const buildPayload = useCallback(()=>({
+    cages,litters,pairs:matingPairs,experiments,auditLog,archivedLogs,settings,
+    savedAt:new Date().toISOString(),
+  }),[cages,litters,matingPairs,experiments,auditLog,archivedLogs,settings]);
+
+  /* force=true skips the divergence check — only ever passed after the user has been
+     shown the conflict dialog and explicitly chose to overwrite. */
+  const doGitHubSave = useCallback(async(force=false)=>{
     if(!githubPat) return;
-    setGhStatus("saving"); setGhMsg("");
+    setGhStatus("saving"); setGhMsg(""); setGhConflict(null);
+    const savedAt = new Date().toISOString();
     try {
-      const payload = {cages,litters,pairs:matingPairs,experiments,auditLog,archivedLogs,settings,savedAt:new Date().toISOString()};
-      await ghSave(payload, githubPat);
-      setGhStatus("synced"); setGhLastSynced(new Date().toISOString()); setGhDirty(false);
-    } catch(e){ setGhStatus("error"); setGhMsg(e.message); }
-  },[githubPat,cages,litters,matingPairs,experiments,auditLog,archivedLogs,settings]);
+      await ghSave({...buildPayload(), savedAt}, githubPat,
+        {baseSavedAt: ghLastSyncedRef.current, force});
+      setGhStatus("synced"); setGhLastSynced(savedAt); setGhDirty(false);
+    } catch(e){
+      if(e && e.name==="GhConflictError"){
+        setGhStatus("error");
+        setGhMsg("Another device pushed newer data — choose how to resolve.");
+        setGhConflict({remote:e.remote, remoteSavedAt:e.remoteSavedAt, baseSavedAt:e.baseSavedAt});
+      } else {
+        setGhStatus("error"); setGhMsg(e.message);
+      }
+    }
+  },[githubPat,buildPayload]);
+
+  /* Conflict resolution: keep mine (overwrite remote), or take theirs (discard local). */
+  const resolveConflictOverwrite = useCallback(()=>{ doGitHubSave(true); },[doGitHubSave]);
+  const resolveConflictTakeRemote = useCallback(()=>{
+    const d = ghConflict?.remote;
+    if(d){
+      applyData(d);
+      setGhLastSynced(d.savedAt||null);
+      setGhDirty(false);
+      setGhStatus("synced"); setGhMsg("");
+    }
+    setGhConflict(null);
+  },[ghConflict,applyData]);
 
   const doGitHubLoad = useCallback(async()=>{
-    setGhStatus("loading"); setGhMsg("");
+    setGhStatus("loading"); setGhMsg(""); setGhConflict(null);
     try {
       const d = await ghLoad();
-      if(d.cages)        setCages(d.cages);
-      if(d.litters)      setLitters(d.litters);
-      if(d.pairs)        setMatingPairs(d.pairs);
-      if(d.experiments)  setExperiments(d.experiments);
-      if(d.auditLog)     setAuditLog(d.auditLog);
-      if(d.archivedLogs) setArchivedLogs(d.archivedLogs);
-      if(d.settings)     setSettings(d.settings);
+      applyData(d);
       setGhStatus("synced"); setGhLastSynced(d.savedAt||new Date().toISOString()); setGhDirty(false);
     } catch(e){ setGhStatus("error"); setGhMsg(e.message); }
-  },[setCages,setLitters,setMatingPairs,setExperiments,setAuditLog,setArchivedLogs,setSettings]);
+  },[applyData]);
 
   const totalMice   = cages.filter(c=>!["euthanized","retired"].includes(c.status)).reduce((s,c)=>s+c.mouseCount,0);
   const activeCages = cages.filter(c=>!["euthanized","retired"].includes(c.status)).length;
@@ -3519,7 +3708,7 @@ export default function App() {
 
       {/* Status bar */}
       <div style={{background:C.surf2,borderBottom:`1px solid ${C.bdr}`,padding:"5px 22px",fontSize:11,color:C.muted,display:"flex",gap:16,flexWrap:"wrap"}}>
-        <span>📅 <strong style={{color:C.txt}}>{_now.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</strong></span>
+        <span data-day-tick={dayTick}>📅 <strong style={{color:C.txt}}>{TODAY.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</strong></span>
         {["A","B","AB"].map(s=>(
           <span key={s}>
             <strong style={{color:STRAIN_META[s].color,fontStyle:"italic"}}><StrainName strain={s}/></strong>:&nbsp;
@@ -3529,6 +3718,19 @@ export default function App() {
         <span>Active crosses: <strong style={{color:C.pink}}>{matingPairs.filter(p=>p.status!=="retired").length}</strong></span>
         <span>Audit log: <strong style={{color:C.muted}}>{auditLog.length} entries</strong></span>
       </div>
+
+      {/* Storage failure is loud: silently losing writes is worse than an ugly banner */}
+      {storageErr && (
+        <div role="alert" style={{background:"rgba(248,81,73,.12)",borderBottom:`1px solid ${C.danger}55`,
+          padding:"9px 22px",fontSize:12.5,color:C.txt,display:"flex",alignItems:"center",gap:10}}>
+          <AlertCircle size={15} style={{color:C.danger,flexShrink:0}}/>
+          <span><strong style={{color:C.danger}}>Not saved locally:</strong> {storageErr}</span>
+          <button onClick={()=>doBackupExport(cages,litters,matingPairs,experiments,auditLog,archivedLogs,settings)}
+            style={btn({background:C.danger+"22",color:C.danger,border:`1px solid ${C.danger}55`,padding:"3px 10px",fontSize:11.5,marginLeft:"auto"})}>
+            <Download size={12}/>Export backup now
+          </button>
+        </div>
+      )}
 
       {/* Main content */}
       <div style={{maxWidth:1240,margin:"0 auto"}}>
@@ -3550,6 +3752,15 @@ export default function App() {
             ghStatus={ghStatus} ghMsg={ghMsg} ghLastSynced={ghLastSynced}
             markDirty={()=>setGhDirty(true)}/>}
       </div>
+
+      {ghConflict && (
+        <SyncConflictModal
+          conflict={ghConflict}
+          local={{cages,litters,pairs:matingPairs,experiments,auditLog}}
+          onOverwrite={resolveConflictOverwrite}
+          onTakeRemote={resolveConflictTakeRemote}
+          onCancel={()=>setGhConflict(null)}/>
+      )}
     </div>
     </ThemeCtx.Provider>
   );
