@@ -1376,7 +1376,7 @@
       "numPups": null,
       "numMales": null,
       "numFemales": null,
-      "status": "gestating",
+      "status": "weaned",
       "offspringCageIds": [],
       "notes": ""
     },
@@ -1392,7 +1392,7 @@
       "numPups": null,
       "numMales": null,
       "numFemales": null,
-      "status": "gestating",
+      "status": "weaned",
       "offspringCageIds": [],
       "notes": ""
     },
@@ -1488,7 +1488,7 @@
       "numPups": null,
       "numMales": null,
       "numFemales": null,
-      "status": "born",
+      "status": "weaned",
       "offspringCageIds": [],
       "notes": ""
     },
@@ -1504,9 +1504,12 @@
       "numPups": null,
       "numMales": null,
       "numFemales": null,
-      "status": "gestating",
+      "status": "weaned",
       "offspringCageIds": [],
-      "notes": ""
+      "notes": "",
+      "deleted": true,
+      "deletedReason": "Duplicate?",
+      "deletedAt": "2026-11-30"
     },
     {
       "id": "L015",
@@ -1522,7 +1525,10 @@
       "numFemales": null,
       "status": "gestating",
       "offspringCageIds": [],
-      "notes": "Auto-created from harem split"
+      "notes": "Auto-created from harem split",
+      "deleted": true,
+      "deletedReason": "Dystocia 6/1/2026",
+      "deletedAt": "2026-11-30"
     },
     {
       "id": "L016",
@@ -1570,7 +1576,10 @@
       "numFemales": null,
       "status": "gestating",
       "offspringCageIds": [],
-      "notes": ""
+      "notes": "",
+      "deleted": true,
+      "deletedReason": "Dystocia 7/13/2026",
+      "deletedAt": "2026-11-30"
     },
     {
       "id": "L019",
@@ -1871,6 +1880,76 @@
     }
   ],
   "auditLog": [
+    {
+      "id": "LOGMX3HYBFM",
+      "timestamp": "2026-11-30T16:43:00.322Z",
+      "type": "litter_deleted",
+      "description": "Deleted litter L014: Duplicate?",
+      "cageIds": [
+        "C021",
+        "C013"
+      ]
+    },
+    {
+      "id": "LOGMX3HUUAD",
+      "timestamp": "2026-11-30T16:40:18.134Z",
+      "type": "litter_deleted",
+      "description": "Deleted litter L018: Dystocia 7/13/2026",
+      "cageIds": [
+        "C019",
+        "C016"
+      ]
+    },
+    {
+      "id": "LOGMX3HT09M",
+      "timestamp": "2026-11-30T16:38:52.570Z",
+      "type": "litter_deleted",
+      "description": "Deleted litter L015: Dystocia 6/1/2026",
+      "cageIds": [
+        "C031",
+        "C018"
+      ]
+    },
+    {
+      "id": "LOGMX3HM0G7",
+      "timestamp": "2026-11-30T16:33:26.215Z",
+      "type": "litter_updated",
+      "description": "Updated litter L014 — Status: \"gestating\" → \"weaned\"",
+      "cageIds": [
+        "C021",
+        "C013"
+      ]
+    },
+    {
+      "id": "LOGMX3HLVHZ",
+      "timestamp": "2026-11-30T16:33:19.799Z",
+      "type": "litter_updated",
+      "description": "Updated litter L007 — Status: \"gestating\" → \"weaned\"",
+      "cageIds": [
+        "C019",
+        "C020"
+      ]
+    },
+    {
+      "id": "LOGMX3HLOYD",
+      "timestamp": "2026-11-30T16:33:11.317Z",
+      "type": "litter_updated",
+      "description": "Updated litter L006 — Status: \"gestating\" → \"weaned\"",
+      "cageIds": [
+        "C017",
+        "C018"
+      ]
+    },
+    {
+      "id": "LOGMX3HLJSI",
+      "timestamp": "2026-11-30T16:33:04.626Z",
+      "type": "litter_updated",
+      "description": "Updated litter L013 — Status: \"born\" → \"weaned\"",
+      "cageIds": [
+        "C008",
+        "C005"
+      ]
+    },
     {
       "id": "LOGMX15DJZY",
       "timestamp": "2026-11-29T01:15:23.902Z",
@@ -4560,5 +4639,5 @@
     "notifyLowColony": true,
     "notifyCost": false
   },
-  "savedAt": "2026-11-30T16:19:49.889Z"
+  "savedAt": "2026-11-30T16:43:10.050Z"
 }
