@@ -4,9 +4,9 @@
       "id": "C001",
       "strain": "A",
       "sex": "F",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2026-01-23",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "117132",
       "litterHistory": [],
@@ -14,7 +14,7 @@
       "notes": "6/30/26 - Eye Issue noted by DLAR",
       "createdAt": "2026-05-15",
       "activationDate": "2026-01-23",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -24,9 +24,9 @@
       "id": "C002",
       "strain": "A",
       "sex": "M",
-      "mouseCount": 2,
+      "mouseCount": 0,
       "dob": "2026-01-23",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "117134",
       "litterHistory": [],
@@ -34,7 +34,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2026-01-23",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -44,9 +44,9 @@
       "id": "C003",
       "strain": "A",
       "sex": "M",
-      "mouseCount": 3,
+      "mouseCount": 0,
       "dob": "2026-01-23",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "117133",
       "litterHistory": [],
@@ -54,7 +54,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2026-01-23",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -110,9 +110,9 @@
       "id": "C006",
       "strain": "A",
       "sex": "F",
-      "mouseCount": 3,
+      "mouseCount": 0,
       "dob": "2026-04-05",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "121660",
       "litterHistory": [],
@@ -120,7 +120,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2026-04-05",
-      "deactivationDate": null,
+      "deactivationDate": "2026-11-23",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -130,9 +130,9 @@
       "id": "C007",
       "strain": "A",
       "sex": "M",
-      "mouseCount": 4,
+      "mouseCount": 0,
       "dob": "2026-04-05",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "121661",
       "litterHistory": [],
@@ -140,7 +140,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2026-04-05",
-      "deactivationDate": null,
+      "deactivationDate": "2026-11-23",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -150,9 +150,9 @@
       "id": "C008",
       "strain": "A",
       "sex": "F",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2026-01-23",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "121141",
       "litterHistory": [
@@ -166,7 +166,7 @@
       "notes": "formerly 117132",
       "createdAt": "2026-05-15",
       "activationDate": "2026-01-23",
-      "deactivationDate": null,
+      "deactivationDate": "2026-11-23",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -222,9 +222,9 @@
       "id": "C011",
       "strain": "B",
       "sex": "F",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-12-20",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": true,
       "dlarId": "114545",
       "litterHistory": [
@@ -238,7 +238,7 @@
       "notes": "1 litter, ate pups 5/16",
       "createdAt": "2026-05-15",
       "activationDate": "2026-01-10",
-      "deactivationDate": null,
+      "deactivationDate": "2026-11-23",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -248,9 +248,9 @@
       "id": "C012",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-12-20",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "114546",
       "litterHistory": [],
@@ -258,7 +258,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2026-01-10",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -268,9 +268,9 @@
       "id": "C013",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-12-20",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": true,
       "dlarId": "120830",
       "litterHistory": [],
@@ -278,7 +278,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2026-01-10",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -288,9 +288,9 @@
       "id": "C014",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-11-27",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": false,
       "dlarId": "113000",
       "litterHistory": [],
@@ -298,7 +298,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2025-12-18",
-      "deactivationDate": null,
+      "deactivationDate": "2026-11-23",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -308,9 +308,9 @@
       "id": "C015",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-11-27",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": true,
       "dlarId": "119331",
       "litterHistory": [],
@@ -318,7 +318,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2025-12-18",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -328,9 +328,9 @@
       "id": "C016",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-11-27",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": true,
       "dlarId": "119330",
       "litterHistory": [],
@@ -338,7 +338,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2025-12-18",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -348,9 +348,9 @@
       "id": "C017",
       "strain": "B",
       "sex": "F",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-11-27",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": true,
       "dlarId": "112999",
       "litterHistory": [
@@ -364,7 +364,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2025-12-18",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -374,9 +374,9 @@
       "id": "C018",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-08-29",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": true,
       "dlarId": "106378",
       "litterHistory": [],
@@ -384,7 +384,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2025-09-19",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -414,9 +414,9 @@
       "id": "C020",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-08-29",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": true,
       "dlarId": "113004",
       "litterHistory": [],
@@ -424,7 +424,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2025-09-19",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -434,9 +434,9 @@
       "id": "C021",
       "strain": "B",
       "sex": "F",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-11-27",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": true,
       "dlarId": "120289",
       "litterHistory": [
@@ -455,7 +455,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2025-12-18",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -465,9 +465,9 @@
       "id": "C022",
       "strain": "A",
       "sex": "F",
-      "mouseCount": 1,
+      "mouseCount": 0,
       "dob": "2025-12-10",
-      "status": "active",
+      "status": "euthanized",
       "hasBreed": true,
       "dlarId": "114043",
       "litterHistory": [
@@ -486,7 +486,7 @@
       "notes": "",
       "createdAt": "2026-05-15",
       "activationDate": "2025-12-31",
-      "deactivationDate": null,
+      "deactivationDate": "2026-09-17",
       "experimentId": null,
       "isDeleted": false,
       "deletedNote": "",
@@ -639,21 +639,24 @@
       "deletedAt": null
     },
     {
-      "dlarId": "99517",
+      "id": "C030",
       "strain": "A",
       "sex": "F",
       "mouseCount": 0,
       "dob": "2025-05-28",
-      "activationDate": "2026-06-18",
-      "parentLitterId": null,
-      "notes": "",
-      "id": "C030",
       "status": "euthanized",
       "hasBreed": false,
+      "dlarId": "99517",
       "litterHistory": [],
+      "parentLitterId": null,
+      "notes": "",
       "createdAt": "2026-05-22",
+      "activationDate": "2026-06-18",
       "deactivationDate": null,
-      "experimentId": null
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
       "id": "C031",
@@ -676,225 +679,608 @@
       "deletedAt": null
     },
     {
-      "dlarId": "124381",
-      "strain": "AB",
-      "sex": "F",
-      "mouseCount": 0,
-      "dob": "2026-05-05",
-      "activationDate": "2026-05-26",
-      "parentLitterId": "L011",
-      "notes": "Plan to sacrifice at 5 wks of age.",
       "id": "C032",
-      "status": "euthanized",
-      "hasBreed": false,
-      "litterHistory": [],
-      "createdAt": "2026-05-27",
-      "deactivationDate": null,
-      "experimentId": null
-    },
-    {
-      "dlarId": "124383",
       "strain": "AB",
       "sex": "F",
       "mouseCount": 0,
       "dob": "2026-05-05",
-      "activationDate": "2026-05-26",
+      "status": "euthanized",
+      "hasBreed": false,
+      "dlarId": "124381",
+      "litterHistory": [],
       "parentLitterId": "L011",
       "notes": "Plan to sacrifice at 5 wks of age.",
+      "createdAt": "2026-05-27",
+      "activationDate": "2026-05-26",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
       "id": "C033",
+      "strain": "AB",
+      "sex": "F",
+      "mouseCount": 0,
+      "dob": "2026-05-05",
       "status": "euthanized",
       "hasBreed": false,
+      "dlarId": "124383",
       "litterHistory": [],
+      "parentLitterId": "L011",
+      "notes": "Plan to sacrifice at 5 wks of age.",
       "createdAt": "2026-05-27",
+      "activationDate": "2026-05-26",
       "deactivationDate": null,
-      "experimentId": null
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "124382",
+      "id": "C034",
       "strain": "AB",
       "sex": "M",
       "mouseCount": 0,
       "dob": "2026-05-05",
-      "activationDate": "2026-05-26",
-      "parentLitterId": "L011",
-      "notes": "Plan to sacrifice at 5 wks of age.",
-      "id": "C034",
       "status": "euthanized",
       "hasBreed": false,
+      "dlarId": "124382",
       "litterHistory": [],
+      "parentLitterId": "L011",
+      "notes": "Plan to sacrifice at 5 wks of age.",
       "createdAt": "2026-05-27",
+      "activationDate": "2026-05-26",
       "deactivationDate": null,
-      "experimentId": null
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "124746",
-      "strain": "A",
-      "sex": "F",
-      "mouseCount": 3,
-      "dob": "2026-05-08",
-      "activationDate": "2026-05-29",
-      "parentLitterId": "L003",
-      "notes": "",
       "id": "C035",
-      "status": "active",
+      "strain": "A",
+      "sex": "F",
+      "mouseCount": 0,
+      "dob": "2026-05-08",
+      "status": "euthanized",
       "hasBreed": false,
+      "dlarId": "124746",
       "litterHistory": [],
+      "parentLitterId": "L003",
+      "notes": "",
       "createdAt": "2026-06-01",
-      "deactivationDate": null,
-      "experimentId": null
+      "activationDate": "2026-05-29",
+      "deactivationDate": "2026-11-23",
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "124747",
+      "id": "C036",
       "strain": "A",
       "sex": "F",
       "mouseCount": 3,
       "dob": "2026-05-08",
-      "activationDate": "2026-05-29",
-      "parentLitterId": "L003",
-      "notes": "",
-      "id": "C036",
       "status": "active",
       "hasBreed": false,
+      "dlarId": "124747",
       "litterHistory": [],
+      "parentLitterId": "L003",
+      "notes": "",
       "createdAt": "2026-06-01",
+      "activationDate": "2026-05-29",
       "deactivationDate": null,
-      "experimentId": null
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "124748",
+      "id": "C037",
       "strain": "A",
       "sex": "M",
-      "mouseCount": 3,
+      "mouseCount": 0,
       "dob": "2026-05-08",
-      "activationDate": "2026-05-29",
+      "status": "euthanized",
+      "hasBreed": false,
+      "dlarId": "124748",
+      "litterHistory": [],
       "parentLitterId": "L003",
       "notes": "",
-      "id": "C037",
-      "status": "active",
-      "hasBreed": false,
-      "litterHistory": [],
       "createdAt": "2026-06-01",
-      "deactivationDate": null,
-      "experimentId": null
+      "activationDate": "2026-05-29",
+      "deactivationDate": "2026-11-23",
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "125450",
+      "id": "C038",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 3,
+      "mouseCount": 0,
       "dob": "2026-05-18",
-      "activationDate": "2026-06-08",
+      "status": "euthanized",
+      "hasBreed": false,
+      "dlarId": "125450",
+      "litterHistory": [],
       "parentLitterId": "L012",
       "notes": "",
-      "id": "C038",
-      "status": "active",
-      "hasBreed": false,
-      "litterHistory": [],
       "createdAt": "2026-06-08",
-      "deactivationDate": null,
-      "experimentId": null
+      "activationDate": "2026-06-08",
+      "deactivationDate": "2026-11-23",
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "128526",
+      "id": "C039",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 2,
+      "mouseCount": 0,
       "dob": "2026-06-25",
-      "activationDate": "2026-07-16",
+      "status": "euthanized",
+      "hasBreed": false,
+      "dlarId": "128526",
+      "litterHistory": [],
       "parentLitterId": "L016",
       "notes": "Each male is from different contemporaneous litters (L016 and L019)",
-      "id": "C039",
-      "status": "active",
-      "hasBreed": false,
-      "litterHistory": [],
       "createdAt": "2026-08-07",
-      "deactivationDate": null,
-      "experimentId": null
+      "activationDate": "2026-07-16",
+      "deactivationDate": "2026-11-23",
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "128525",
+      "id": "C040",
       "strain": "B",
       "sex": "M",
-      "mouseCount": 3,
+      "mouseCount": 0,
       "dob": "2026-06-25",
-      "activationDate": "2026-07-16",
+      "status": "euthanized",
+      "hasBreed": false,
+      "dlarId": "128525",
+      "litterHistory": [],
       "parentLitterId": "L016",
       "notes": "",
-      "id": "C040",
-      "status": "active",
-      "hasBreed": false,
-      "litterHistory": [],
       "createdAt": "2026-08-07",
-      "deactivationDate": null,
-      "experimentId": null
+      "activationDate": "2026-07-16",
+      "deactivationDate": "2026-11-23",
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "128523",
+      "id": "C041",
       "strain": "B",
       "sex": "F",
-      "mouseCount": 3,
+      "mouseCount": 2,
       "dob": "2026-06-25",
-      "activationDate": "2026-07-16",
-      "parentLitterId": "L016",
-      "notes": "",
-      "id": "C041",
       "status": "active",
       "hasBreed": false,
+      "dlarId": "128523",
       "litterHistory": [],
+      "parentLitterId": "L016",
+      "notes": "",
       "createdAt": "2026-08-07",
+      "activationDate": "2026-07-16",
       "deactivationDate": null,
-      "experimentId": null
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "128524",
+      "id": "C042",
       "strain": "B",
       "sex": "F",
       "mouseCount": 4,
       "dob": "2026-06-25",
-      "activationDate": "2026-07-16",
-      "parentLitterId": "L019",
-      "notes": "",
-      "id": "C042",
       "status": "active",
       "hasBreed": false,
+      "dlarId": "128524",
       "litterHistory": [],
+      "parentLitterId": "L019",
+      "notes": "",
       "createdAt": "2026-08-07",
+      "activationDate": "2026-07-16",
       "deactivationDate": null,
-      "experimentId": null
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "129026",
+      "id": "C043",
       "strain": "B",
       "sex": "M",
       "mouseCount": 4,
       "dob": "2026-07-02",
-      "activationDate": "2026-07-23",
-      "parentLitterId": "L017",
-      "notes": "",
-      "id": "C043",
       "status": "active",
       "hasBreed": false,
+      "dlarId": "129026",
       "litterHistory": [],
+      "parentLitterId": "L017",
+      "notes": "",
       "createdAt": "2026-08-07",
+      "activationDate": "2026-07-23",
       "deactivationDate": null,
-      "experimentId": null
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     },
     {
-      "dlarId": "129025",
+      "id": "C044",
       "strain": "B",
       "sex": "F",
       "mouseCount": 1,
       "dob": "2026-07-02",
-      "activationDate": "2026-07-23",
-      "parentLitterId": "L017",
-      "notes": "Only female in litter",
-      "id": "C044",
       "status": "active",
       "hasBreed": false,
-      "litterHistory": [],
+      "dlarId": "129025",
+      "litterHistory": [
+        {
+          "litterId": "L023",
+          "birthDate": "2026-10-08",
+          "numPups": 9
+        }
+      ],
+      "parentLitterId": "L017",
+      "notes": "Only female in litter",
       "createdAt": "2026-08-07",
+      "activationDate": "2026-07-23",
       "deactivationDate": null,
-      "experimentId": null
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C045",
+      "strain": "A",
+      "sex": "F",
+      "mouseCount": 1,
+      "dob": "2026-05-08",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "132782",
+      "litterHistory": [
+        {
+          "litterId": "L021",
+          "birthDate": "2026-10-18",
+          "numPups": 8
+        }
+      ],
+      "parentLitterId": "L003",
+      "notes": "Split from C035 (124746)",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-28",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C046",
+      "strain": "A",
+      "sex": "F",
+      "mouseCount": 1,
+      "dob": "2026-04-05",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "132784",
+      "litterHistory": [
+        {
+          "litterId": "L020",
+          "birthDate": "2026-10-07",
+          "numPups": 5
+        }
+      ],
+      "parentLitterId": "L002",
+      "notes": "Split from C006 (121660)",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-28",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C047",
+      "strain": "A",
+      "sex": "M",
+      "mouseCount": 1,
+      "dob": "2026-05-08",
+      "status": "active",
+      "hasBreed": true,
+      "dlarId": "132785",
+      "litterHistory": [],
+      "parentLitterId": "L003",
+      "notes": "Split from C037 (124748)",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-28",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C048",
+      "strain": "A",
+      "sex": "M",
+      "mouseCount": 1,
+      "dob": "2026-04-05",
+      "status": "active",
+      "hasBreed": true,
+      "dlarId": "132783",
+      "litterHistory": [],
+      "parentLitterId": "L002",
+      "notes": "Split from C007 (121661)",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-28",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C049",
+      "strain": "A",
+      "sex": "F",
+      "mouseCount": 3,
+      "dob": "2026-10-18",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "136395",
+      "litterHistory": [],
+      "parentLitterId": "L021",
+      "notes": "",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-08",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C050",
+      "strain": "A",
+      "sex": "F",
+      "mouseCount": 2,
+      "dob": "2026-10-18",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "136397",
+      "litterHistory": [],
+      "parentLitterId": "L021",
+      "notes": "",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-08",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C051",
+      "strain": "A",
+      "sex": "F",
+      "mouseCount": 2,
+      "dob": "2026-10-07",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "135710",
+      "litterHistory": [],
+      "parentLitterId": "L020",
+      "notes": "",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-10-28",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C052",
+      "strain": "A",
+      "sex": "M",
+      "mouseCount": 3,
+      "dob": "2026-10-18",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "136396",
+      "litterHistory": [],
+      "parentLitterId": "L021",
+      "notes": "",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-08",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C053",
+      "strain": "A",
+      "sex": "M",
+      "mouseCount": 3,
+      "dob": "2026-10-07",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "135711",
+      "litterHistory": [],
+      "parentLitterId": "L020",
+      "notes": "",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-10-28",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C054",
+      "strain": "B",
+      "sex": "F",
+      "mouseCount": 1,
+      "dob": "2026-06-25",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "132787",
+      "litterHistory": [
+        {
+          "litterId": "L022",
+          "birthDate": "2026-10-08",
+          "numPups": 2
+        }
+      ],
+      "parentLitterId": "L016",
+      "notes": "Split from C041 (128523)",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-28",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C055",
+      "strain": "B",
+      "sex": "M",
+      "mouseCount": 1,
+      "dob": "2026-06-25",
+      "status": "active",
+      "hasBreed": true,
+      "dlarId": "132788",
+      "litterHistory": [],
+      "parentLitterId": "L016",
+      "notes": "Split from C040 (128525)",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-28",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C056",
+      "strain": "B",
+      "sex": "M",
+      "mouseCount": 1,
+      "dob": "2026-05-18",
+      "status": "active",
+      "hasBreed": true,
+      "dlarId": "132786",
+      "litterHistory": [],
+      "parentLitterId": "L012",
+      "notes": "Split from C038 (125450)",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-11-28",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C057",
+      "strain": "B",
+      "sex": "F",
+      "mouseCount": 1,
+      "dob": "2026-10-10",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "135841",
+      "litterHistory": [],
+      "parentLitterId": "L022",
+      "notes": "",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-10-31",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C058",
+      "strain": "B",
+      "sex": "F",
+      "mouseCount": 3,
+      "dob": "2026-10-10",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "135838",
+      "litterHistory": [],
+      "parentLitterId": "L023",
+      "notes": "",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-10-31",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C059",
+      "strain": "B",
+      "sex": "M",
+      "mouseCount": 3,
+      "dob": "2026-10-10",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "135839",
+      "litterHistory": [],
+      "parentLitterId": "L023",
+      "notes": "",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-10-31",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
+    },
+    {
+      "id": "C060",
+      "strain": "B",
+      "sex": "M",
+      "mouseCount": 3,
+      "dob": "2026-10-10",
+      "status": "active",
+      "hasBreed": false,
+      "dlarId": "135840",
+      "litterHistory": [],
+      "parentLitterId": "L023",
+      "notes": "One of the males is from L022. ",
+      "createdAt": "2026-11-28",
+      "activationDate": "2026-10-31",
+      "deactivationDate": null,
+      "experimentId": null,
+      "isDeleted": false,
+      "deletedNote": "",
+      "deletedAt": null
     }
   ],
   "litters": [
@@ -992,10 +1378,7 @@
       "numFemales": null,
       "status": "gestating",
       "offspringCageIds": [],
-      "notes": "",
-      "deleted": true,
-      "deletedReason": "Mother ate pups",
-      "deletedAt": "2026-06-05"
+      "notes": ""
     },
     {
       "id": "L007",
@@ -1011,10 +1394,7 @@
       "numFemales": null,
       "status": "gestating",
       "offspringCageIds": [],
-      "notes": "",
-      "deleted": true,
-      "deletedReason": "No litter produced",
-      "deletedAt": "2026-06-24"
+      "notes": ""
     },
     {
       "id": "L008",
@@ -1110,10 +1490,7 @@
       "numFemales": null,
       "status": "born",
       "offspringCageIds": [],
-      "notes": "",
-      "deleted": true,
-      "deletedReason": "duplicate entry",
-      "deletedAt": "2026-05-20"
+      "notes": ""
     },
     {
       "id": "L014",
@@ -1129,10 +1506,7 @@
       "numFemales": null,
       "status": "gestating",
       "offspringCageIds": [],
-      "notes": "",
-      "deleted": true,
-      "deletedReason": "duplicate entry",
-      "deletedAt": "2026-05-20"
+      "notes": ""
     },
     {
       "id": "L015",
@@ -1148,10 +1522,7 @@
       "numFemales": null,
       "status": "gestating",
       "offspringCageIds": [],
-      "notes": "Auto-created from harem split",
-      "deleted": true,
-      "deletedReason": "Dystocia in mother 124380, DLAR euthanized on 6/1/2026",
-      "deletedAt": "2026-06-01"
+      "notes": "Auto-created from harem split"
     },
     {
       "id": "L016",
@@ -1199,10 +1570,7 @@
       "numFemales": null,
       "status": "gestating",
       "offspringCageIds": [],
-      "notes": "",
-      "deleted": true,
-      "deletedReason": "Litter lost to dystocia",
-      "deletedAt": "2026-07-13"
+      "notes": ""
     },
     {
       "id": "L019",
@@ -1215,6 +1583,70 @@
       "expectedBirthDate": "2026-06-25",
       "numPups": 5,
       "numMales": 1,
+      "numFemales": 4,
+      "status": "weaned",
+      "offspringCageIds": [],
+      "notes": ""
+    },
+    {
+      "id": "L020",
+      "strain": "A",
+      "motherCageId": "C046",
+      "fatherCageId": "C047",
+      "matingPairId": "MP009",
+      "birthDate": "2026-10-07",
+      "weanDate": "2026-10-28",
+      "expectedBirthDate": "2027-01-02",
+      "numPups": 5,
+      "numMales": 3,
+      "numFemales": 2,
+      "status": "weaned",
+      "offspringCageIds": [],
+      "notes": ""
+    },
+    {
+      "id": "L021",
+      "strain": "A",
+      "motherCageId": "C045",
+      "fatherCageId": "C048",
+      "matingPairId": "MP010",
+      "birthDate": "2026-10-18",
+      "weanDate": "2026-11-08",
+      "expectedBirthDate": "2027-01-02",
+      "numPups": 8,
+      "numMales": 3,
+      "numFemales": 5,
+      "status": "weaned",
+      "offspringCageIds": [],
+      "notes": ""
+    },
+    {
+      "id": "L022",
+      "strain": "B",
+      "motherCageId": "C054",
+      "fatherCageId": "C056",
+      "matingPairId": "MP011",
+      "birthDate": "2026-10-08",
+      "weanDate": "2026-10-29",
+      "expectedBirthDate": "2027-01-02",
+      "numPups": 2,
+      "numMales": 1,
+      "numFemales": 1,
+      "status": "weaned",
+      "offspringCageIds": [],
+      "notes": ""
+    },
+    {
+      "id": "L023",
+      "strain": "B",
+      "motherCageId": "C044",
+      "fatherCageId": "C055",
+      "matingPairId": "MP012",
+      "birthDate": "2026-10-08",
+      "weanDate": "2026-10-29",
+      "expectedBirthDate": "2027-01-02",
+      "numPups": 9,
+      "numMales": 5,
       "numFemales": 4,
       "status": "weaned",
       "offspringCageIds": [],
@@ -1235,8 +1667,7 @@
       "lastStatusUpdate": "2026-05-27",
       "litterIds": [
         "L006"
-      ],
-      "notes": "Previously a harem; converted to pair on 2026-05-27"
+      ]
     },
     {
       "id": "MP002",
@@ -1251,8 +1682,7 @@
       "lastStatusUpdate": "2026-06-08",
       "litterIds": [
         "L007"
-      ],
-      "notes": "6/8: if not visibly pregnant by 6/15, then put into a new mating pair."
+      ]
     },
     {
       "id": "MP003",
@@ -1297,8 +1727,7 @@
       "lastStatusUpdate": "2026-05-27",
       "litterIds": [
         "L015"
-      ],
-      "notes": ""
+      ]
     },
     {
       "id": "MP006",
@@ -1344,8 +1773,67 @@
       "lastStatusUpdate": "2026-06-24",
       "litterIds": [
         "L018"
+      ]
+    },
+    {
+      "id": "MP009",
+      "type": "pair",
+      "strain": "A",
+      "maleCageId": "C047",
+      "femaleCageIds": [
+        "C046"
       ],
-      "notes": "Female had dystocia"
+      "setupDate": "2026-09-17",
+      "status": "retired",
+      "lastStatusUpdate": "2026-11-28",
+      "litterIds": [
+        "L020"
+      ]
+    },
+    {
+      "id": "MP010",
+      "type": "pair",
+      "strain": "A",
+      "maleCageId": "C048",
+      "femaleCageIds": [
+        "C045"
+      ],
+      "setupDate": "2026-09-17",
+      "status": "retired",
+      "lastStatusUpdate": "2026-11-28",
+      "litterIds": [
+        "L021"
+      ]
+    },
+    {
+      "id": "MP011",
+      "type": "pair",
+      "strain": "B",
+      "maleCageId": "C056",
+      "femaleCageIds": [
+        "C054"
+      ],
+      "setupDate": "2026-09-17",
+      "status": "retired",
+      "lastStatusUpdate": "2026-11-28",
+      "litterIds": [
+        "L022"
+      ]
+    },
+    {
+      "id": "MP012",
+      "type": "pair",
+      "strain": "B",
+      "maleCageId": "C055",
+      "femaleCageIds": [
+        "C044"
+      ],
+      "setupDate": "2026-09-17",
+      "status": "retired",
+      "lastStatusUpdate": "2026-11-28",
+      "litterIds": [
+        "L023"
+      ]
     }
   ],
   "experiments": [
@@ -1383,6 +1871,797 @@
     }
   ],
   "auditLog": [
+    {
+      "id": "LOGMX15DJZY",
+      "timestamp": "2026-11-29T01:15:23.902Z",
+      "type": "cage_retired",
+      "description": "Retired/euthanized cage C040",
+      "cageIds": [
+        "C040"
+      ]
+    },
+    {
+      "id": "LOGMX15DHO0",
+      "timestamp": "2026-11-29T01:15:20.880Z",
+      "type": "cage_edited",
+      "description": "Edited cage C040 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C040"
+      ]
+    },
+    {
+      "id": "LOGMX15D3F1",
+      "timestamp": "2026-11-29T01:15:02.413Z",
+      "type": "cage_retired",
+      "description": "Retired/euthanized cage C039",
+      "cageIds": [
+        "C039"
+      ]
+    },
+    {
+      "id": "LOGMX15CZL3",
+      "timestamp": "2026-11-29T01:14:57.447Z",
+      "type": "cage_edited",
+      "description": "Edited cage C039 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C039"
+      ]
+    },
+    {
+      "id": "LOGMX15CKZF",
+      "timestamp": "2026-11-29T01:14:38.523Z",
+      "type": "cage_retired",
+      "description": "Retired/euthanized cage C038",
+      "cageIds": [
+        "C038"
+      ]
+    },
+    {
+      "id": "LOGMX15CIW5",
+      "timestamp": "2026-11-29T01:14:35.813Z",
+      "type": "cage_edited",
+      "description": "Edited cage C038 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C038"
+      ]
+    },
+    {
+      "id": "LOGMX15BP8J",
+      "timestamp": "2026-11-29T01:13:57.379Z",
+      "type": "cage_added",
+      "description": "Added cage C060 (Cdx2Cre, Male, 3 mice)",
+      "cageIds": [
+        "C060"
+      ]
+    },
+    {
+      "id": "LOGMX15AVAR",
+      "timestamp": "2026-11-29T01:13:18.579Z",
+      "type": "cage_added",
+      "description": "Added cage C059 (Cdx2Cre, Male, 3 mice)",
+      "cageIds": [
+        "C059"
+      ]
+    },
+    {
+      "id": "LOGMX15A1AD",
+      "timestamp": "2026-11-29T01:12:39.685Z",
+      "type": "cage_added",
+      "description": "Added cage C058 (Cdx2Cre, Female, 3 mice)",
+      "cageIds": [
+        "C058"
+      ]
+    },
+    {
+      "id": "LOGMX159BMS",
+      "timestamp": "2026-11-29T01:12:06.436Z",
+      "type": "cage_added",
+      "description": "Added cage C057 (Cdx2Cre, Female, 1 mice)",
+      "cageIds": [
+        "C057"
+      ]
+    },
+    {
+      "id": "LOGMX157YBY",
+      "timestamp": "2026-11-29T01:11:02.542Z",
+      "type": "cage_edited",
+      "description": "Edited cage C055 — Status: \"Mating\" → \"Active\"",
+      "cageIds": [
+        "C055"
+      ]
+    },
+    {
+      "id": "LOGMX157VUK",
+      "timestamp": "2026-11-29T01:10:59.324Z",
+      "type": "cage_edited",
+      "description": "Edited cage C056 — Status: \"Mating\" → \"Active\"",
+      "cageIds": [
+        "C056"
+      ]
+    },
+    {
+      "id": "LOGMX157SYM",
+      "timestamp": "2026-11-29T01:10:55.582Z",
+      "type": "cage_edited",
+      "description": "Edited cage C044 — Status: \"Mating\" → \"Active\"",
+      "cageIds": [
+        "C044"
+      ]
+    },
+    {
+      "id": "LOGMX157QKA",
+      "timestamp": "2026-11-29T01:10:52.474Z",
+      "type": "cage_edited",
+      "description": "Edited cage C054 — Status: \"Mating\" → \"Active\"",
+      "cageIds": [
+        "C054"
+      ]
+    },
+    {
+      "id": "LOGMX157K9H",
+      "timestamp": "2026-11-29T01:10:44.309Z",
+      "type": "breeding_refresh",
+      "description": "Refreshed breeding status for 2 cage(s): C044, C054",
+      "cageIds": [
+        "C044",
+        "C054"
+      ]
+    },
+    {
+      "id": "LOGMX156ZOG",
+      "timestamp": "2026-11-29T01:10:17.632Z",
+      "type": "pair_edited",
+      "description": "Edited pair MP012 — Status: \"waiting\" → \"retired\"",
+      "cageIds": [
+        "C055",
+        "C044"
+      ]
+    },
+    {
+      "id": "LOGMX156WJ1",
+      "timestamp": "2026-11-29T01:10:13.549Z",
+      "type": "pair_edited",
+      "description": "Edited pair MP011 — Status: \"waiting\" → \"retired\"",
+      "cageIds": [
+        "C056",
+        "C054"
+      ]
+    },
+    {
+      "id": "LOGMX156FN5",
+      "timestamp": "2026-11-29T01:09:51.665Z",
+      "type": "litter_updated",
+      "description": "Updated litter L023 — Status: \"gestating\" → \"weaned\" | Birth Date: \"—\" → \"2026-10-08\" | Wean Date: \"—\" → \"2026-10-29\" | Pups: \"—\" → \"9\" | Males: \"—\" → \"5\" | Females: \"—\" → \"4\"",
+      "cageIds": [
+        "C044",
+        "C055"
+      ]
+    },
+    {
+      "id": "LOGMX155XV3",
+      "timestamp": "2026-11-29T01:09:28.623Z",
+      "type": "litter_updated",
+      "description": "Updated litter L022 — Status: \"gestating\" → \"weaned\" | Birth Date: \"—\" → \"2026-10-08\" | Wean Date: \"—\" → \"2026-10-29\" | Pups: \"—\" → \"2\" | Males: \"—\" → \"1\" | Females: \"—\" → \"1\"",
+      "cageIds": [
+        "C054",
+        "C056"
+      ]
+    },
+    {
+      "id": "LOGMX13YB2K",
+      "timestamp": "2026-11-29T00:35:32.876Z",
+      "type": "pair_edited",
+      "description": "Edited pair MP012 — Setup Date: \"2026-11-28\" → \"2026-09-17\"",
+      "cageIds": [
+        "C055",
+        "C044"
+      ]
+    },
+    {
+      "id": "LOGMX13Y6US",
+      "timestamp": "2026-11-29T00:35:27.412Z",
+      "type": "pair_created",
+      "description": "Set up pair MP012 (Cdx2Cre)",
+      "cageIds": [
+        "C055",
+        "C044"
+      ]
+    },
+    {
+      "id": "LOGMX13XSHC",
+      "timestamp": "2026-11-29T00:35:08.784Z",
+      "type": "pair_edited",
+      "description": "Edited pair MP011 — Setup Date: \"2026-11-28\" → \"2026-09-17\"",
+      "cageIds": [
+        "C056",
+        "C054"
+      ]
+    },
+    {
+      "id": "LOGMX13XLPM",
+      "timestamp": "2026-11-29T00:35:00.010Z",
+      "type": "pair_created",
+      "description": "Set up pair MP011 (Cdx2Cre)",
+      "cageIds": [
+        "C056",
+        "C054"
+      ]
+    },
+    {
+      "id": "LOGMX13X37R",
+      "timestamp": "2026-11-29T00:34:36.039Z",
+      "type": "cage_edited",
+      "description": "Edited cage C056 — DLAR ID: \"125450\" → \"132786\" | Notes: \"Split from C038\" → \"Split from C038 (125450)\"",
+      "cageIds": [
+        "C056"
+      ]
+    },
+    {
+      "id": "LOGMX13WROZ",
+      "timestamp": "2026-11-29T00:34:21.107Z",
+      "type": "cage_split",
+      "description": "Split 1 mouse(es) from C038 → new cage C056",
+      "cageIds": [
+        "C038",
+        "C056"
+      ]
+    },
+    {
+      "id": "LOGMX13VNIN",
+      "timestamp": "2026-11-29T00:33:29.039Z",
+      "type": "cage_edited",
+      "description": "Edited cage C055 — DLAR ID: \"128525\" → \"132788\" | Notes: \"Split from C040\" → \"Split from C040 (128525)\"",
+      "cageIds": [
+        "C055"
+      ]
+    },
+    {
+      "id": "LOGMX13VBZR",
+      "timestamp": "2026-11-29T00:33:14.103Z",
+      "type": "cage_split",
+      "description": "Split 1 mouse(es) from C040 → new cage C055",
+      "cageIds": [
+        "C040",
+        "C055"
+      ]
+    },
+    {
+      "id": "LOGMX13UZQZ",
+      "timestamp": "2026-11-29T00:32:58.235Z",
+      "type": "cage_edited",
+      "description": "Edited cage C054 — DLAR ID: \"128523\" → \"132787\" | Notes: \"Split from C041\" → \"Split from C041 (128523)\"",
+      "cageIds": [
+        "C054"
+      ]
+    },
+    {
+      "id": "LOGMX13UISJ",
+      "timestamp": "2026-11-29T00:32:36.259Z",
+      "type": "cage_split",
+      "description": "Split 1 mouse(es) from C041 → new cage C054",
+      "cageIds": [
+        "C041",
+        "C054"
+      ]
+    },
+    {
+      "id": "LOGMX13TCIC",
+      "timestamp": "2026-11-29T00:31:41.460Z",
+      "type": "batch_retire",
+      "description": "Batch retired 2 cage(s): C037, C007",
+      "cageIds": [
+        "C037",
+        "C007"
+      ]
+    },
+    {
+      "id": "LOGMX13TBHL",
+      "timestamp": "2026-11-29T00:31:40.137Z",
+      "type": "cage_edited",
+      "description": "Edited cage C037 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C037"
+      ]
+    },
+    {
+      "id": "LOGMX13T5UK",
+      "timestamp": "2026-11-29T00:31:32.828Z",
+      "type": "cage_edited",
+      "description": "Edited cage C007 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C007"
+      ]
+    },
+    {
+      "id": "LOGMX13RPZT",
+      "timestamp": "2026-11-29T00:30:25.625Z",
+      "type": "cage_retired",
+      "description": "Retired/euthanized cage C006",
+      "cageIds": [
+        "C006"
+      ]
+    },
+    {
+      "id": "LOGMX13RNQ3",
+      "timestamp": "2026-11-29T00:30:22.683Z",
+      "type": "cage_edited",
+      "description": "Edited cage C006 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C006"
+      ]
+    },
+    {
+      "id": "LOGMX13R4YS",
+      "timestamp": "2026-11-29T00:29:58.372Z",
+      "type": "cage_retired",
+      "description": "Retired/euthanized cage C035",
+      "cageIds": [
+        "C035"
+      ]
+    },
+    {
+      "id": "LOGMX13R2PX",
+      "timestamp": "2026-11-29T00:29:55.461Z",
+      "type": "cage_edited",
+      "description": "Edited cage C035 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C035"
+      ]
+    },
+    {
+      "id": "LOGMX13QEO0",
+      "timestamp": "2026-11-29T00:29:24.288Z",
+      "type": "cage_added",
+      "description": "Added cage C053 (Apcfl/fl, Male, 3 mice)",
+      "cageIds": [
+        "C053"
+      ]
+    },
+    {
+      "id": "LOGMX13PPGQ",
+      "timestamp": "2026-11-29T00:28:51.626Z",
+      "type": "cage_added",
+      "description": "Added cage C052 (Apcfl/fl, Male, 3 mice)",
+      "cageIds": [
+        "C052"
+      ]
+    },
+    {
+      "id": "LOGMX13P323",
+      "timestamp": "2026-11-29T00:28:22.587Z",
+      "type": "cage_added",
+      "description": "Added cage C051 (Apcfl/fl, Female, 2 mice)",
+      "cageIds": [
+        "C051"
+      ]
+    },
+    {
+      "id": "LOGMX13OEZT",
+      "timestamp": "2026-11-29T00:27:51.401Z",
+      "type": "cage_added",
+      "description": "Added cage C050 (Apcfl/fl, Female, 2 mice)",
+      "cageIds": [
+        "C050"
+      ]
+    },
+    {
+      "id": "LOGMX13NQIP",
+      "timestamp": "2026-11-29T00:27:19.681Z",
+      "type": "cage_added",
+      "description": "Added cage C049 (Apcfl/fl, Female, 3 mice)",
+      "cageIds": [
+        "C049"
+      ]
+    },
+    {
+      "id": "LOGMX13MGV6",
+      "timestamp": "2026-11-29T00:26:20.514Z",
+      "type": "cage_edited",
+      "description": "Edited cage C047 — Status: \"Mating\" → \"Active\"",
+      "cageIds": [
+        "C047"
+      ]
+    },
+    {
+      "id": "LOGMX13MDXJ",
+      "timestamp": "2026-11-29T00:26:16.711Z",
+      "type": "cage_edited",
+      "description": "Edited cage C048 — Status: \"Mating\" → \"Active\"",
+      "cageIds": [
+        "C048"
+      ]
+    },
+    {
+      "id": "LOGMX13MB86",
+      "timestamp": "2026-11-29T00:26:13.206Z",
+      "type": "cage_edited",
+      "description": "Edited cage C045 — Status: \"Mating\" → \"Active\"",
+      "cageIds": [
+        "C045"
+      ]
+    },
+    {
+      "id": "LOGMX13M7E7",
+      "timestamp": "2026-11-29T00:26:08.239Z",
+      "type": "cage_edited",
+      "description": "Edited cage C046 — Status: \"Mating\" → \"Active\"",
+      "cageIds": [
+        "C046"
+      ]
+    },
+    {
+      "id": "LOGMX13LO8O",
+      "timestamp": "2026-11-29T00:25:43.416Z",
+      "type": "breeding_refresh",
+      "description": "Refreshed breeding status for 2 cage(s): C045, C046",
+      "cageIds": [
+        "C045",
+        "C046"
+      ]
+    },
+    {
+      "id": "LOGMX13LJUU",
+      "timestamp": "2026-11-29T00:25:37.734Z",
+      "type": "pair_edited",
+      "description": "Edited pair MP010 — Status: \"waiting\" → \"retired\"",
+      "cageIds": [
+        "C048",
+        "C045"
+      ]
+    },
+    {
+      "id": "LOGMX13LG4S",
+      "timestamp": "2026-11-29T00:25:32.908Z",
+      "type": "pair_edited",
+      "description": "Edited pair MP009 — Status: \"waiting\" → \"retired\"",
+      "cageIds": [
+        "C047",
+        "C046"
+      ]
+    },
+    {
+      "id": "LOGMX13L991",
+      "timestamp": "2026-11-29T00:25:23.989Z",
+      "type": "litter_updated",
+      "description": "Updated litter L021 — Status: \"gestating\" → \"weaned\" | Birth Date: \"—\" → \"2026-10-18\" | Wean Date: \"—\" → \"2026-11-08\" | Pups: \"—\" → \"8\" | Males: \"—\" → \"3\" | Females: \"—\" → \"5\"",
+      "cageIds": [
+        "C045",
+        "C048"
+      ]
+    },
+    {
+      "id": "LOGMX13KQPC",
+      "timestamp": "2026-11-29T00:24:59.952Z",
+      "type": "litter_updated",
+      "description": "Updated litter L020 — Status: \"gestating\" → \"weaned\" | Birth Date: \"—\" → \"2026-10-07\" | Wean Date: \"—\" → \"2026-10-28\" | Pups: \"—\" → \"5\" | Males: \"—\" → \"3\" | Females: \"—\" → \"2\"",
+      "cageIds": [
+        "C046",
+        "C047"
+      ]
+    },
+    {
+      "id": "LOGMX13ILAP",
+      "timestamp": "2026-11-29T00:23:19.633Z",
+      "type": "pair_edited",
+      "description": "Edited pair MP010 — Setup Date: \"2026-11-28\" → \"2026-09-17\"",
+      "cageIds": [
+        "C048",
+        "C045"
+      ]
+    },
+    {
+      "id": "LOGMX13IFNA",
+      "timestamp": "2026-11-29T00:23:12.310Z",
+      "type": "pair_created",
+      "description": "Set up pair MP010 (Apcfl/fl)",
+      "cageIds": [
+        "C048",
+        "C045"
+      ]
+    },
+    {
+      "id": "LOGMX13I51D",
+      "timestamp": "2026-11-29T00:22:58.561Z",
+      "type": "pair_edited",
+      "description": "Edited pair MP009 — Setup Date: \"2026-11-28\" → \"2026-09-17\"",
+      "cageIds": [
+        "C047",
+        "C046"
+      ]
+    },
+    {
+      "id": "LOGMX13HX35",
+      "timestamp": "2026-11-29T00:22:48.257Z",
+      "type": "pair_created",
+      "description": "Set up pair MP009 (Apcfl/fl)",
+      "cageIds": [
+        "C047",
+        "C046"
+      ]
+    },
+    {
+      "id": "LOGMX13HGBQ",
+      "timestamp": "2026-11-29T00:22:26.534Z",
+      "type": "cage_edited",
+      "description": "Edited cage C048 — DLAR ID: \"121661\" → \"132783\" | Notes: \"Split from C007\" → \"Split from C007 (121661)\"",
+      "cageIds": [
+        "C048"
+      ]
+    },
+    {
+      "id": "LOGMX13H4WE",
+      "timestamp": "2026-11-29T00:22:11.726Z",
+      "type": "cage_split",
+      "description": "Split 1 mouse(es) from C007 → new cage C048",
+      "cageIds": [
+        "C007",
+        "C048"
+      ]
+    },
+    {
+      "id": "LOGMX13GDFN",
+      "timestamp": "2026-11-29T00:21:36.131Z",
+      "type": "cage_edited",
+      "description": "Edited cage C047 — DLAR ID: \"124748\" → \"132785\" | Notes: \"Split from C037\" → \"Split from C037 (124748)\"",
+      "cageIds": [
+        "C047"
+      ]
+    },
+    {
+      "id": "LOGMX13FNC2",
+      "timestamp": "2026-11-29T00:21:02.306Z",
+      "type": "cage_split",
+      "description": "Split 1 mouse(es) from C037 → new cage C047",
+      "cageIds": [
+        "C037",
+        "C047"
+      ]
+    },
+    {
+      "id": "LOGMX13F8Z7",
+      "timestamp": "2026-11-29T00:20:43.699Z",
+      "type": "cage_edited",
+      "description": "Edited cage C046 — DLAR ID: \"121660\" → \"132784\" | Notes: \"Split from C006\" → \"Split from C006 (121660)\"",
+      "cageIds": [
+        "C046"
+      ]
+    },
+    {
+      "id": "LOGMX13EJY7",
+      "timestamp": "2026-11-29T00:20:11.263Z",
+      "type": "cage_split",
+      "description": "Split 1 mouse(es) from C006 → new cage C046",
+      "cageIds": [
+        "C006",
+        "C046"
+      ]
+    },
+    {
+      "id": "LOGMX13E9F9",
+      "timestamp": "2026-11-29T00:19:57.621Z",
+      "type": "cage_edited",
+      "description": "Edited cage C045 — Notes: \"Split from C035\" → \"Split from C035 (124746)\"",
+      "cageIds": [
+        "C045"
+      ]
+    },
+    {
+      "id": "LOGMX13DZFE",
+      "timestamp": "2026-11-29T00:19:44.666Z",
+      "type": "cage_edited",
+      "description": "Edited cage C045 — DLAR ID: \"124746\" → \"132782\"",
+      "cageIds": [
+        "C045"
+      ]
+    },
+    {
+      "id": "LOGMX13DAEW",
+      "timestamp": "2026-11-29T00:19:12.248Z",
+      "type": "cage_split",
+      "description": "Split 1 mouse(es) from C035 → new cage C045",
+      "cageIds": [
+        "C035",
+        "C045"
+      ]
+    },
+    {
+      "id": "LOGMX13C6PF",
+      "timestamp": "2026-11-29T00:18:20.787Z",
+      "type": "cage_retired",
+      "description": "Retired/euthanized cage C008",
+      "cageIds": [
+        "C008"
+      ]
+    },
+    {
+      "id": "LOGMX13C4K5",
+      "timestamp": "2026-11-29T00:18:18.005Z",
+      "type": "cage_edited",
+      "description": "Edited cage C008 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C008"
+      ]
+    },
+    {
+      "id": "LOGMX13BDA2",
+      "timestamp": "2026-11-29T00:17:42.650Z",
+      "type": "batch_retire",
+      "description": "Batch retired 2 cage(s): C011, C014",
+      "cageIds": [
+        "C011",
+        "C014"
+      ]
+    },
+    {
+      "id": "LOGMX13BCDW",
+      "timestamp": "2026-11-29T00:17:41.492Z",
+      "type": "cage_edited",
+      "description": "Edited cage C011 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C011"
+      ]
+    },
+    {
+      "id": "LOGMX13B7OZ",
+      "timestamp": "2026-11-29T00:17:35.411Z",
+      "type": "cage_edited",
+      "description": "Edited cage C014 — Deactivation Date: \"—\" → \"2026-11-23\"",
+      "cageIds": [
+        "C014"
+      ]
+    },
+    {
+      "id": "LOGMX139UPZ",
+      "timestamp": "2026-11-29T00:16:31.943Z",
+      "type": "batch_retire",
+      "description": "Batch retired 6 cage(s): C012, C013, C015, C016, C020, C018",
+      "cageIds": [
+        "C012",
+        "C013",
+        "C015",
+        "C016",
+        "C020",
+        "C018"
+      ]
+    },
+    {
+      "id": "LOGMX139T3Y",
+      "timestamp": "2026-11-29T00:16:29.854Z",
+      "type": "cage_edited",
+      "description": "Edited cage C013 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C013"
+      ]
+    },
+    {
+      "id": "LOGMX139NRX",
+      "timestamp": "2026-11-29T00:16:22.941Z",
+      "type": "cage_edited",
+      "description": "Edited cage C012 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C012"
+      ]
+    },
+    {
+      "id": "LOGMX139HWN",
+      "timestamp": "2026-11-29T00:16:15.335Z",
+      "type": "cage_edited",
+      "description": "Edited cage C016 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C016"
+      ]
+    },
+    {
+      "id": "LOGMX139C6I",
+      "timestamp": "2026-11-29T00:16:07.914Z",
+      "type": "cage_edited",
+      "description": "Edited cage C015 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C015"
+      ]
+    },
+    {
+      "id": "LOGMX1393R8",
+      "timestamp": "2026-11-29T00:15:56.996Z",
+      "type": "cage_edited",
+      "description": "Edited cage C020 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C020"
+      ]
+    },
+    {
+      "id": "LOGMX11K2XK",
+      "timestamp": "2026-11-28T23:28:29.912Z",
+      "type": "cage_edited",
+      "description": "Edited cage C018 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C018"
+      ]
+    },
+    {
+      "id": "LOGMX11J63S",
+      "timestamp": "2026-11-28T23:27:47.368Z",
+      "type": "batch_retire",
+      "description": "Batch retired 2 cage(s): C017, C021",
+      "cageIds": [
+        "C017",
+        "C021"
+      ]
+    },
+    {
+      "id": "LOGMX11J36H",
+      "timestamp": "2026-11-28T23:27:43.577Z",
+      "type": "cage_edited",
+      "description": "Edited cage C021 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C021"
+      ]
+    },
+    {
+      "id": "LOGMX11IXS1",
+      "timestamp": "2026-11-28T23:27:36.577Z",
+      "type": "cage_edited",
+      "description": "Edited cage C017 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C017"
+      ]
+    },
+    {
+      "id": "LOGMX11HPLD",
+      "timestamp": "2026-11-28T23:26:39.313Z",
+      "type": "batch_retire",
+      "description": "Batch retired 2 cage(s): C003, C002",
+      "cageIds": [
+        "C003",
+        "C002"
+      ]
+    },
+    {
+      "id": "LOGMX11HIZ8",
+      "timestamp": "2026-11-28T23:26:30.740Z",
+      "type": "cage_edited",
+      "description": "Edited cage C002 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C002"
+      ]
+    },
+    {
+      "id": "LOGMX11H8FP",
+      "timestamp": "2026-11-28T23:26:17.077Z",
+      "type": "cage_edited",
+      "description": "Edited cage C003 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C003"
+      ]
+    },
+    {
+      "id": "LOGMX11GS6J",
+      "timestamp": "2026-11-28T23:25:56.011Z",
+      "type": "cage_edited",
+      "description": "Edited cage C022 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C022"
+      ]
+    },
+    {
+      "id": "LOGMX11GJNH",
+      "timestamp": "2026-11-28T23:25:44.957Z",
+      "type": "cage_edited",
+      "description": "Edited cage C001 — Deactivation Date: \"—\" → \"2026-09-17\"",
+      "cageIds": [
+        "C001"
+      ]
+    },
+    {
+      "id": "LOGMX11G8H8",
+      "timestamp": "2026-11-28T23:25:30.476Z",
+      "type": "batch_retire",
+      "description": "Batch retired 2 cage(s): C001, C022",
+      "cageIds": [
+        "C001",
+        "C022"
+      ]
+    },
     {
       "id": "LOGMSJ63P7M",
       "timestamp": "2026-08-07T16:37:03.202Z",
@@ -3281,5 +4560,5 @@
     "notifyLowColony": true,
     "notifyCost": false
   },
-  "savedAt": "2026-08-07T16:37:37.466Z"
+  "savedAt": "2026-11-30T16:19:49.889Z"
 }
