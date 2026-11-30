@@ -1,6 +1,7 @@
 # ColonyOS — Technical Manual
 
-**Version:** 3.0.1  
+**Version:** 3.1.0  
+**Last updated:** 30 November 2026  
 **Audience:** Lab manager / colony editor  
 **App URL:** https://shreythaker.github.io/ColonyOS/
 
@@ -24,6 +25,8 @@
 12. [Status Definitions](#12-status-definitions)
 13. [GitHub Sync Workflow](#13-github-sync-workflow)
 14. [Excel Import / Export](#14-excel-import--export)
+15. [Phones & Accessibility](#15-phones--accessibility)
+16. [What Changed in 3.1.0](#16-what-changed-in-310)
 
 ---
 
@@ -50,14 +53,23 @@ Shows the current sync state next to the version badge:
 | ● Unsaved changes | Local changes have not been pushed to GitHub |
 | ● Saving… | GitHub push in progress |
 | ● Loading… | Fetching from GitHub |
-| ● Sync error | Last GitHub operation failed (hover/check Settings for message) |
+| ● Sync error | Last GitHub operation failed, or a push was refused because of a conflict |
 | ● Saved (no PAT) | Saved to browser localStorage only |
+
+If the browser cannot save locally at all (storage full, or private browsing), a red
+banner appears under the status bar reading **"Not saved locally"**, with a one-click
+**Export backup now** button. Do not dismiss this by ignoring it — until it clears,
+your changes exist only in the open tab.
 
 ### Push to GitHub Button (top-right)
 Appears only when a Personal Access Token (PAT) is configured in Settings. Turns amber and shows **↑ Push to GitHub** when there are unsaved local changes. After a successful push it shows **✓ Saved** in green.
 
 ### Status Bar (below navigation)
 Displays a live summary: today's date, per-strain mouse counts (active cages only), number of active crosses, and audit log entry count.
+
+The date is genuinely live. The app re-checks the clock every minute and whenever you
+return to the tab, so a window left open overnight recalculates every age, weaning
+countdown and age-out alert rather than silently reporting yesterday's numbers.
 
 ---
 
@@ -338,10 +350,13 @@ Configure the Personal Access Token (PAT) for pushing data to GitHub.
 
 PAT is stored only in your browser's localStorage — it never leaves your machine and is never embedded in the code.
 
+If a push is refused because another device wrote newer data, a **Sync conflict** dialog
+appears instead of the push going through. See [section 13](#13-github-sync-workflow).
+
 ### Advanced — Data Management
 Access requires entering a password (set in source code). Options:
-- **Export Excel:** downloads a `.xlsx` file with three sheets (Cages, Litters, Mating Pairs)
-- **Import Excel:** restores data from a previously exported `.xlsx` backup. **Overwrites all current data.** The app is automatically marked as having unsaved GitHub changes after import.
+- **Export Excel:** downloads a full `.xlsx` backup (eight sheets — see [section 14](#14-excel-import--export))
+- **Import Excel:** restores data from a previously exported `.xlsx` backup. **Overwrites all current data.** The result — success with record counts, or the reason it failed — appears as a banner directly beneath the button. The app is automatically marked as having unsaved GitHub changes after a successful import.
 - **Hard Reset:** exports a backup then wipes all data and restores defaults. Irreversible without the backup.
 
 ---
@@ -415,6 +430,42 @@ A flag (`colonyos_gh_dirty`) is written to localStorage whenever any user action
 ### Pushing
 Click **↑ Push to GitHub** in the header. This calls the GitHub Contents API to write the current state as a JSON file. A `savedAt` timestamp is embedded in the JSON for sync ordering.
 
+### Conflict detection (new in 3.1.0)
+
+Before writing, the app reads what is currently on GitHub and compares its `savedAt`
+against the version this browser session originally loaded. If they differ, another
+device pushed in the meantime and your push would erase that work — so **nothing is
+sent** and a **Sync conflict** dialog opens instead.
+
+The dialog shows both sides so the choice is informed rather than a guess:
+
+| Panel | Shows |
+|---|---|
+| **This device** | the timestamp your session loaded from |
+| **On GitHub** | the timestamp of the newer data someone else pushed |
+
+Underneath is a record-count comparison (cages, litters, mating pairs, experiments,
+audit entries) with any differing count highlighted in amber. Three choices:
+
+| Choice | Effect |
+|---|---|
+| **Cancel** | Nothing happens. Your local changes stay, GitHub stays as it is. Safest while you work out what happened. |
+| **Discard mine, load GitHub** | Replaces everything in this browser with the GitHub version. **Your unpushed local changes are lost.** |
+| **Overwrite GitHub with mine** | Force-pushes this device's state. **The other device's work is lost.** |
+
+Neither destructive option can be undone from inside the app, so export an Excel backup
+first if you are unsure — it captures this device's state before either choice is
+applied. The dialog says this too.
+
+**Why this exists.** Before 3.1.0 the app fetched only the file's identifier immediately
+before writing, which meant a push always succeeded. If you opened the app on one laptop
+in the morning, pushed from a second laptop at midday, then pushed from the first in the
+afternoon, the midday work was silently overwritten with no warning. That is no longer
+possible without explicitly choosing it.
+
+**Avoiding conflicts entirely:** use **Pull from GitHub** in Settings before starting a
+session on a second machine. That resets the baseline to the current remote state.
+
 ### Warning on close
 If the dirty flag is set when you try to close or refresh the tab, the browser shows a generic "leave site?" confirmation dialog.
 
@@ -427,16 +478,88 @@ Click **Export Excel** in the header at any time. Downloads a `.xlsx` file with 
 
 | Sheet | Contents |
 |---|---|
-| Cages | All cage records including deleted |
-| Litters | All litter records including deleted |
-| Mating Pairs | All mating pair records |
+| `_Metadata` | App version, export date, schema version, and record totals |
+| `Colony` | All cage records, including soft-deleted ones |
+| `Litters` | All litter records, including soft-deleted ones |
+| `MatingPairs` | All mating pair and harem records |
+| `Experiments` | All experiment cohorts |
+| `Settings` | Alert thresholds and notification preferences |
+| `AuditLog_Current` | The active audit log (up to 500 entries) |
+| `AuditLog_Archives` | Previously archived audit log batches |
 
-The export is a full backup and can be used to restore data via Import.
+The export is a complete backup — everything the app holds — and can be used to restore
+via Import. Keep these: they are the only recovery path if both localStorage and the
+GitHub copy are lost or wrong.
 
 ### Import
 In Settings → Advanced → Import Excel. Select a previously exported `.xlsx` file. **All current data is replaced.** The app immediately marks the data as having unsaved GitHub changes (dirty flag set) so a push is required before closing.
 
 ### Notes
 - Import reads the exact column structure from the export. Do not rename sheet tabs or column headers.
+- The file must carry `SchemaVersion = 2` in its `_Metadata` sheet. Anything else is
+  refused with an explanatory banner rather than imported partially.
 - Import does not validate biology rules — it restores whatever was in the file.
-- After import, verify data on the Dashboard before pushing to GitHub.
+- After import, verify data on the Dashboard before pushing to GitHub. An imported file
+  is treated as unpushed local change, so you will be prompted if you try to close first.
+
+---
+
+## 15. Phones & Accessibility
+
+### On a phone or narrow tablet
+The app is usable in the vivarium from a phone as of 3.1.0:
+- The eight-section navigation bar scrolls sideways instead of collapsing into an
+  unusable pile — swipe it to reach Costs and Settings.
+- Page margins tighten and the header stacks to reclaim vertical space.
+- Wide tables (Colony, and the Breeding pair/litter tables) scroll horizontally inside
+  their card. Column alignment is preserved rather than columns being crushed to
+  illegible widths, so swipe sideways to reach Notes and Actions.
+- The mouse/cage/cost summary in the header is hidden below 520px to make room. The same
+  figures are on the Dashboard.
+
+### Keyboard and screen readers
+- Every dialog can be dismissed with **Escape** or by clicking outside it, and takes
+  keyboard focus when it opens, returning focus where it was on close.
+- A visible focus ring marks the focused control — several are icon-only.
+- The navigation is exposed as a tab list, table headers are marked as column headers,
+  and the previously unlabelled row, select-all and enrolment checkboxes now announce
+  which cage they refer to.
+- Sync status and error banners announce themselves when they change.
+- If the operating system is set to reduce motion, transitions and animations are
+  disabled.
+
+This is a reasonable baseline, not a full WCAG audit.
+
+---
+
+## 16. What Changed in 3.1.0
+
+Released 30 November 2026.
+
+### Data safety
+- **Sync conflict detection.** A push that would overwrite another device's newer work is
+  now refused, with a dialog offering an informed choice. See
+  [section 13](#13-github-sync-workflow). Previously such a push succeeded silently.
+- **Live dates.** Ages, weaning countdowns and age-out alerts now refresh while the tab
+  stays open. Previously a window left open overnight kept showing the previous day's
+  figures.
+- **Local save failures are visible.** A failed browser save (storage full, private
+  browsing) now raises a banner with a one-click export. Previously it failed silently and
+  the app still looked saved.
+
+### Interface
+- **No more browser pop-ups.** All 13 blocking alert dialogs are gone. Form problems
+  appear inline next to the buttons. Import results and the advanced-settings password
+  error appear as banners.
+- **Phone layout** and an **accessibility baseline** — see [section 15](#15-phones--accessibility).
+
+### Corrections carried over from 3.0.1
+- Deleted litters no longer appear in dashboard alerts, Upcoming Events, the Active
+  Litters count, or the Settings weaning preview.
+- The low-colony alert counts all living cages (including mating, pregnant and weaning),
+  not only those with status "active".
+
+### Known limitations
+- Email notification delivery is still UI-only. No mail is actually sent.
+- The conflict dialog resolves at whole-snapshot granularity. It does not merge changes
+  record by record, so choosing a side discards the other side's unpushed work.
