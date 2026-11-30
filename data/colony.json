@@ -1281,6 +1281,23 @@
       "isDeleted": false,
       "deletedNote": "",
       "deletedAt": null
+    },
+    {
+      "dlarId": "TEST",
+      "strain": "A",
+      "sex": "M",
+      "mouseCount": 1,
+      "dob": "2026-11-30",
+      "activationDate": "2026-11-30",
+      "parentLitterId": null,
+      "notes": "",
+      "id": "C061",
+      "status": "active",
+      "hasBreed": false,
+      "litterHistory": [],
+      "createdAt": "2026-11-30",
+      "deactivationDate": null,
+      "experimentId": null
     }
   ],
   "litters": [
@@ -1880,6 +1897,15 @@
     }
   ],
   "auditLog": [
+    {
+      "id": "LOGMX3LD47A",
+      "timestamp": "2026-11-30T18:18:29.638Z",
+      "type": "cage_added",
+      "description": "Added cage C061 (Apcfl/fl, Male, 1 mice)",
+      "cageIds": [
+        "C061"
+      ]
+    },
     {
       "id": "LOGMX3HYBFM",
       "timestamp": "2026-11-30T16:43:00.322Z",
@@ -4639,5 +4665,5 @@
     "notifyLowColony": true,
     "notifyCost": false
   },
-  "savedAt": "2026-11-30T18:32:50.370Z"
+  "savedAt": "2026-11-30T18:33:14.491Z"
 }
