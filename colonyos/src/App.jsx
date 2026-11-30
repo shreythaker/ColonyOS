@@ -218,7 +218,7 @@ const ghFetchMeta = async pat => {
   try {
     data = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,"")))));
   } catch(err) {
-    throw new Error(`Could not decode colony.json from GitHub (${err.message}). The file may be corrupt.`);
+    throw new Error(`Could not decode colony.json from GitHub (${err.message}). The file may be corrupt.`, {cause:err});
   }
   return {sha:j.sha||null, data};
 };
@@ -444,8 +444,24 @@ function SyncConflictModal({conflict, local, onOverwrite, onTakeRemote, onCancel
   const C = useC();
   const r = conflict.remote || {};
   const count = (o,k) => Array.isArray(o?.[k]) ? o[k].length : 0;
+  /* A single "Cages" total is misleading here: it counts euthanized and soft-deleted
+     records alongside living ones, so two sides can differ by a number that says
+     nothing about which snapshot to keep. Break it out instead. */
+  const cageSplit = o => {
+    const all  = Array.isArray(o?.cages) ? o.cages : [];
+    const kept = all.filter(c=>!c.isDeleted);
+    const gone = c => ["euthanized","retired"].includes(c.status);
+    return {
+      active:     kept.filter(c=>!gone(c)).length,
+      euthanized: kept.filter(gone).length,
+      deleted:    all.length - kept.length,
+    };
+  };
+  const lc = cageSplit(local), rc = cageSplit(r);
   const rows = [
-    ["Cages",       count(local,"cages"),    count(r,"cages")],
+    ["Cages — active",            lc.active,     rc.active],
+    ["Cages — euthanized/retired",lc.euthanized, rc.euthanized],
+    ["Cages — deleted",           lc.deleted,    rc.deleted],
     ["Litters",     count(local,"litters"),  count(r,"litters")],
     ["Mating pairs",count(local,"pairs"),    count(r,"pairs")],
     ["Experiments", count(local,"experiments"), count(r,"experiments")],
@@ -3554,6 +3570,18 @@ export default function App() {
     if(p) storePatLocal(p); else clearStoredPat();
   },[]);
 
+  /* A soft-deleted cage is a record that should not exist — a data-entry correction,
+     distinct from "euthanized", which is the real-life end of a living cage. Deleted
+     cages must therefore contribute nothing to counts, costs, alerts, breeding stock or
+     any selection list. Enforcing that once here is far safer than re-checking
+     isDeleted at the ~29 places that filter cages; a single missed check silently
+     inflates colony figures.
+
+     Deliberately NOT filtered: Colony (renders the Deleted sub-table and generates new
+     cage IDs, which must not reuse a deleted ID), SettingsPanel and the Excel/GitHub
+     payloads (a backup must round-trip deleted records). */
+  const liveCages = useMemo(()=>cages.filter(c=>!c.isDeleted),[cages]);
+
   const applyData = useCallback(d => {
     if(d.cages)        setCages(d.cages);
     if(d.litters)      setLitters(d.litters);
@@ -3700,8 +3728,8 @@ export default function App() {
     } catch(e){ setGhStatus("error"); setGhMsg(e.message); }
   },[applyData,githubPat]);
 
-  const totalMice   = cages.filter(c=>!["euthanized","retired"].includes(c.status)).reduce((s,c)=>s+c.mouseCount,0);
-  const activeCages = cages.filter(c=>!["euthanized","retired"].includes(c.status)).length;
+  const totalMice   = liveCages.filter(c=>!["euthanized","retired"].includes(c.status)).reduce((s,c)=>s+c.mouseCount,0);
+  const activeCages = liveCages.filter(c=>!["euthanized","retired"].includes(c.status)).length;
 
   const TABS = [
     {id:"dashboard",  label:"Dashboard",   icon:<Activity size={14}/>},
@@ -3758,7 +3786,7 @@ export default function App() {
           <div style={{display:"flex",alignItems:"center",gap:8}}>
             <MouseIcon size={20} color={C.txt}/>
             <span style={{fontWeight:800,fontSize:14,color:C.txt,letterSpacing:-.5}}>ColonyOS</span>
-            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.1.2</span>
+            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.2.0</span>
             {loaded && !githubPat && (
               <span role="status" aria-live="polite" style={{fontSize:10,color:storageOk?C.success:C.muted,marginLeft:2}}>
                 {storageOk?"● Saved":"● Local only"}
@@ -3816,7 +3844,7 @@ export default function App() {
         {["A","B","AB"].map(s=>(
           <span key={s}>
             <strong style={{color:STRAIN_META[s].color,fontStyle:"italic"}}><StrainName strain={s}/></strong>:&nbsp;
-            {cages.filter(c=>c.strain===s&&!["euthanized","retired"].includes(c.status)).reduce((a,c)=>a+c.mouseCount,0)} mice
+            {liveCages.filter(c=>c.strain===s&&!["euthanized","retired"].includes(c.status)).reduce((a,c)=>a+c.mouseCount,0)} mice
           </span>
         ))}
         <span>Active crosses: <strong style={{color:C.pink}}>{matingPairs.filter(p=>p.status!=="retired").length}</strong></span>
@@ -3839,13 +3867,13 @@ export default function App() {
       {/* Main content */}
       <div id="cos-panel" role="tabpanel" aria-label={TABS.find(t=>t.id===tab)?.label||"Content"}
         style={{maxWidth:1240,margin:"0 auto"}}>
-        {tab==="dashboard"   && <Dashboard   cages={cages} litters={litters} matingPairs={matingPairs} settings={settings}/>}
+        {tab==="dashboard"   && <Dashboard   cages={liveCages} litters={litters} matingPairs={matingPairs} settings={settings}/>}
         {tab==="colony"      && <Colony      cages={cages} setCages={setCages} litters={litters} setLitters={setLitters} matingPairs={matingPairs} setMatingPairs={setMatingPairs} auditLog={auditLog} setAuditLog={setAuditLog} archivedLogs={archivedLogs} setArchivedLogs={setArchivedLogs} addLog={addLog}/>}
-        {tab==="breeding"    && <Breeding    cages={cages} litters={litters} matingPairs={matingPairs} setLitters={setLitters} setMatingPairs={setMatingPairs} setCages={setCages} addLog={addLog}/>}
-        {tab==="lineage"     && <LineageView cages={cages} litters={litters}/>}
-        {tab==="experiments" && <ExperimentsView experiments={experiments} cages={cages} setExperiments={setExperiments} setCages={setCages} addLog={addLog}/>}
-        {tab==="planner"     && <Planner     cages={cages} matingPairs={matingPairs}/>}
-        {tab==="costs"       && <Costs       cages={cages}/>}
+        {tab==="breeding"    && <Breeding    cages={liveCages} litters={litters} matingPairs={matingPairs} setLitters={setLitters} setMatingPairs={setMatingPairs} setCages={setCages} addLog={addLog}/>}
+        {tab==="lineage"     && <LineageView cages={liveCages} litters={litters}/>}
+        {tab==="experiments" && <ExperimentsView experiments={experiments} cages={liveCages} setExperiments={setExperiments} setCages={setCages} addLog={addLog}/>}
+        {tab==="planner"     && <Planner     cages={liveCages} matingPairs={matingPairs}/>}
+        {tab==="costs"       && <Costs       cages={liveCages}/>}
         {tab==="settings"    && <SettingsPanel
             settings={settings} setSettings={setSettings} litters={litters} setLitters={setLitters}
             cages={cages} setCages={setCages} matingPairs={matingPairs} setMatingPairs={setMatingPairs}
