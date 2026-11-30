@@ -1,16 +1,24 @@
 # ColonyOS — Mouse Colony Management App
 
 ## Project Overview
-A React (Vite) single-page app for managing a research mouse colony. Runs in the browser with localStorage persistence. Exports to Excel. Built with lucide-react icons and xlsx library.
+A React (Vite) single-page app for managing a research mouse colony. Runs in the browser
+with localStorage persistence plus GitHub-backed sync. Exports to Excel. Built with
+lucide-react icons and the xlsx library.
 
-**Entry point:** `colonyos/src/App.jsx` (single-file app, ~1600+ lines)
+**Entry point:** `colonyos/src/App.jsx` (single-file app, ~3,600 lines, 45 components)
+**Live app:** https://shreythaker.github.io/ColonyOS/
+**Current version:** v3.1.0 (the version badge is rendered in the header — bump it when deploying)
+
+**In active production use since May 2026.** The data in `data/colony.json` is real colony
+data, not demo data. Treat changes to persistence, sync, or import/export as touching live
+records, and prefer additive changes over rewrites.
 
 ---
 
 ## Biology & Colony Rules
 
 ### Strains
-- **Strain A** and **Strain B** are the two parent strains
+- **Strain A** (Apcfl/fl) and **Strain B** (Cdx2Cre) are the two parent strains
 - **Strain AB** = A × B cross → has the disease phenotype between **4–10 weeks of age**
 - Steady-state parent populations must be maintained at all times
 
@@ -28,22 +36,31 @@ A React (Vite) single-page app for managing a research mouse colony. Runs in the
 - **Pair:** 1 female + 1 male
 - **Harem:** up to 3 females + 1 male — **requires a proven male** (hasBreed = true)
 - Males cannot be re-housed after separation (aggression)
-- Females can be re-housed after separation but get a **new cage card** (can't be returned to original cage — no individual tags, only cage tracking)
+- Females can be re-housed after separation but get a **new cage card** (cannot be returned
+  to the original cage — no individual tags, only cage tracking)
+
+### Harem Split
+When one female in a harem becomes pregnant and is separated:
+- A new cage and a new mating pair record are created, pair status `pregnant`
+- The new pair **keeps the original harem setup date**
+- If only one female remains, the harem is **downgraded to a pair** with a note recording
+  that it used to be a harem
 
 ### Lineage & Relatedness
 - Track `parentLitterId` per cage for lineage
 - Avoid mating direct siblings from the same litter
-- Relatedness coefficient computed via recursive ancestor walk (see `computeRelatedness` in App.jsx)
-- Litter ID system for heredity tracking
+- Relatedness coefficient computed via recursive ancestor walk (`computeRelatedness`)
+- Warn at r ≥ 0.10
 
 ---
 
 ## Cage Rules
 - Max **4 mice per cage**
 - Each cage costs **$1/day** to house
-- Cages identified by cage card number (e.g., C001) — no individual mouse tags
-- Cage operations: split (one mouse leaves → new cage), merge (females only, new cage card)
-- Full audit trail for split/merge operations
+- Cages identified by DLAR cage card number plus an internal colony ID (e.g., C001) —
+  no individual mouse tags
+- Cage operations: split (mice leave → new cage), merge (females only, new cage card)
+- Full audit trail for all operations; deletions are soft (`isDeleted`) with a reason
 
 ---
 
@@ -51,51 +68,130 @@ A React (Vite) single-page app for managing a research mouse colony. Runs in the
 
 ### State / Data Models
 ```
-cages[]         — cage records (id, strain, sex, mouseCount, dob, status, hasBreed, litterHistory, parentLitterId, experimentId)
-litters[]       — litter records (id, strain, motherCageId, fatherCageId, matingPairId, birthDate, weanDate, expectedBirthDate, numPups, numMales, numFemales, status, offspringCageIds)
-matingPairs[]   — mating pair/harem records (id, type, strain, maleCageId, femaleCageIds, setupDate, status, lastStatusUpdate, litterIds)
-experiments[]   — experiment cohort records (id, name, strain, targetN, enrolledCageIds, startDate, endDate, status)
+cages[]         — id, dlarId, strain, sex, mouseCount, dob, status, hasBreed,
+                  litterHistory, parentLitterId, experimentId, notes, createdAt,
+                  activationDate, deactivationDate, isDeleted, deletedNote, deletedAt
+litters[]       — id, strain, motherCageId, fatherCageId, matingPairId, birthDate,
+                  weanDate, expectedBirthDate, numPups, numMales, numFemales, status,
+                  offspringCageIds, deleted, deletedReason, deletedAt
+matingPairs[]   — id, type, strain, maleCageId, femaleCageIds, setupDate, status,
+                  lastStatusUpdate, litterIds
+experiments[]   — id, name, strain, targetN, enrolledCageIds, startDate, endDate, status
 settings{}      — email, alert thresholds, notification toggles
-auditLog[]      — timestamped log of all cage/litter/pair operations
+auditLog[]      — timestamped log of all operations (capped at 500; older entries move
+                  to archivedLogs)
 ```
 
 ### Tabs / Views
 | Component | Description |
 |---|---|
-| `Dashboard` | Colony overview, alerts (weaning due, aging out, low colony), cost summary |
-| `Colony` | Cage table — add, split, merge, search, sort |
-| `Breeding` | Mating pairs, litter tracking, pregnancy status updates |
+| `Dashboard` | Colony overview, alerts (weaning due, aging out, low colony), upcoming events |
+| `Colony` | Cage table grouped by status — add, split, merge, batch ops, audit log |
+| `Breeding` | Mating pairs and litter tracking, pregnancy status, harem split |
 | `LineageView` | SVG family tree per cage, relatedness checker |
-| `ExperimentsView` | Experiment cohorts, enroll AB cages, multi-cohort tracking |
-| `Planner` | Input sample size → estimate # mating pairs needed + timeline |
-| `Costs` | Monthly cost breakdown, cage-days, cost minimization suggestions |
-| `SettingsPanel` | Email, alert thresholds (wean alert days, age-out weeks, min colony sizes) |
+| `ExperimentsView` | Experiment cohorts, enroll AB cages |
+| `Planner` | Input sample size → mating pairs needed + week-by-week timeline |
+| `Costs` | Monthly cost breakdown, cage-days, cost minimization |
+| `SettingsPanel` | Notifications, thresholds, GitHub sync, Excel import/export, hard reset |
 
-### Key Constants
-- `TODAY` is hardcoded for demo (`new Date("2026-05-12")`) — change when deploying live
+### Key Constants & Conventions
+- `TODAY` and `todayStr` are **mutable module bindings**, refreshed by `refreshToday()` on a
+  60-second interval and on tab focus. A `dayTick` state bump re-renders on calendar
+  rollover so a tab left open overnight does not report stale ages or alerts.
+  **Do not convert them back to `const`.**
 - `STORAGE_KEY = "colonyos_v2"` for localStorage
-- `STRAIN_META`, `STATUS_META` define colors/labels for badges
+- `STRAIN_META` and `STATUS_META` define colors and labels for badges
+- Deleted records must be filtered out of every aggregate: dashboards, alerts, upcoming
+  events, and stat cards all check `!isDeleted` / `!deleted`
+- Status filters should use all living statuses (active, mating, pregnant, weaning), not
+  just `status === "active"` — see the low-colony alert
+
+### UI Conventions
+- **No `window.alert()`.** Validation renders inline via the `FormError` component; async
+  outcomes (import, sync) render as banners. `alert()` blocks the whole tab and is
+  suppressed outright in some embedded contexts.
+- `Modal` provides `role="dialog"`, `aria-modal`, Escape-to-close, backdrop click, focus
+  restore, and background scroll lock. Build new dialogs on it rather than hand-rolling.
+- Inline styles throughout (no CSS modules or Tailwind) for portability. Responsive rules
+  and focus styles live in the single `<style>` block in `App.jsx`.
+- Mobile: `.cos-nav` scrolls horizontally, `.cos-pagepad` shrinks padding, and `.cos-wide`
+  gives fixed-layout colgroup tables a min-width so columns do not crush. Breakpoints at
+  860px and 520px.
+- Cross-table column alignment uses `tableLayout:"fixed"` plus an identical `<colgroup>`
+  on every table (see `CageColGroup`). Status sub-tables stay separate — do not merge them
+  into one table.
+
+---
+
+## Persistence & Sync
+
+Two layers, both required:
+
+**localStorage** (`colonyos_v2`) — written on every state change. `saveState` returns
+`{ok,error}`; failures (quota, private mode) surface as a banner. Never swallow them.
+
+**GitHub** (`data/colony.json` on `main`, via the Contents API) — the cross-device source
+of truth.
+- **Viewers** read the public raw URL on every page load; no PAT needed. Their local cache
+  is never authoritative — GitHub always wins for them.
+- **Editors** store a fine-grained PAT (Contents: Read and Write) in localStorage under
+  `colonyos_github_pat`. It never enters the source.
+- A persistent dirty flag (`colonyos_gh_dirty`) marks unpushed local changes. It survives
+  reloads, so refreshing before pushing does not let a stale local snapshot shadow GitHub.
+  `addLog` sets it; a successful push or pull clears it.
+- `beforeunload` warns when closing with unpushed changes.
+
+**Conflict detection:** `ghSave` reads the remote payload (not just its sha) and refuses to
+push when the remote `savedAt` differs from the one the session loaded, throwing
+`GhConflictError`. `SyncConflictModal` then shows record counts side by side and offers
+overwrite / discard-local / cancel. `force: true` bypasses the check and is only ever
+passed from that dialog.
+
+> **Gotcha:** `doGitHubSave(force)` takes `force` as its first argument. Never wire it
+> directly to `onClick` — React would pass the MouseEvent as `force` (always truthy) and
+> silently disable conflict detection. Always use `onClick={() => doGitHubSave()}`.
+
+---
+
+## Excel Import / Export
+- Uses the `xlsx` library; mirrors the lab's shared Excel tracking sheet
+- Export writes sheets: Colony, Litters, MatingPairs, Experiments, Settings,
+  AuditLog_Current, AuditLog_Archives, and `_Metadata`
+- Import requires `_Metadata.SchemaVersion === 2` and replaces all current data, then sets
+  the dirty flag so a push is required. Results report via an `onResult` callback.
+- Manual Excel backups live in `Excel Backups/` (gitignored; OneDrive syncs them)
+
+---
+
+## Backups & Restore
+- Git tag **`v3.0.1-restore-point`** — last build-verified state before the Nov 2026
+  modernization
+- `Backups/<date>_<label>/` — file-level snapshots (gitignored)
+- The `data/colony.json` history on `main` is itself a data backup (one commit per push)
 
 ---
 
 ## Features
 
 ### Implemented
-- Cage CRUD with split/merge and audit log
-- Mating pair/harem setup with sibling/relatedness warnings
-- Litter tracking: gestating → born → weaned lifecycle
+- Cage CRUD with split/merge, soft delete, batch ops, and full audit log
+- Mating pair/harem setup with sibling and relatedness warnings; harem split
+- Litter tracking: gestating → born → weaned, with soft delete
 - Lineage SVG visualization with relatedness coefficient
 - Experiment cohort tracking with AB cage enrollment
-- Planner: sample size → mating pairs + timeline estimate
+- Planner: sample size → mating pairs + timeline (including a two-phase plan)
 - Monthly cost tracking ($1/cage/day)
-- Settings: email notifications, age-out threshold, min colony sizes
-- Excel export via xlsx
-- localStorage persistence
+- Settings: notifications, age-out threshold, min colony sizes
+- Excel import/export with schema versioning
+- localStorage + GitHub sync with conflict detection
+- Live date rolling, inline validation, mobile layout, accessibility baseline
 
 ### Planned / In Progress
-- Email notification delivery (currently UI-only; needs backend or EmailJS integration)
+- Email notification delivery (currently UI-only; needs a backend or EmailJS)
 - Cost minimization suggestions (flag redundant singly-housed mice)
-- Full deploy with persistent backend (currently browser-only)
+- Optional: split App.jsx into modules (deferred — single-file is an intentional
+  portability choice; revisit only if maintenance pain outweighs it)
+- Code splitting (the bundle is ~784 KB, ~241 KB gzipped, currently unsplit)
 
 ---
 
@@ -108,23 +204,35 @@ npx vite          # if npm.ps1 is blocked
 ```
 App runs at **http://localhost:5173**
 
-Note: On first install on Windows, npm may require:
+On first install on Windows, npm may require:
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
----
+## Deploying
+```powershell
+cd colonyos
+npx vite build
+npx gh-pages -d dist      # publishes dist/ to the gh-pages branch
+```
+Then push source to `main` separately. Bump the version badge in `App.jsx` first so a
+successful deploy is visible in the header. Viewers may need a hard refresh
+(Ctrl+Shift+R) for a few minutes after publishing.
 
-## Excel Export
-- Uses `xlsx` library
-- Exports cages, litters, mating pairs as separate sheets
-- Designed to mirror the lab's shared Excel tracking sheet
+Before verifying any change, run:
+```powershell
+npx vite build            # must succeed
+npx eslint src/App.jsx    # baseline is 10 known errors; do not regress past it
+```
 
 ---
 
 ## Key Design Decisions
 - Single-file React app (App.jsx) — intentional for portability
-- No backend; localStorage only — avoids infrastructure overhead for lab use
-- Dark theme (GitHub-style color palette) defined in constant `C`
-- Inline styles throughout (no CSS modules or Tailwind) for portability
+- No backend; localStorage + GitHub JSON — avoids infrastructure overhead for lab use
+- Dark theme default, light theme supported; palettes in `DARK_C` / `LIGHT_C`, consumed
+  through `ThemeCtx` and `useC()`
+- Inline styles throughout for portability
 - Cage = unit of tracking (no individual mouse tags)
+- Dates parsed via `parseDate` as local midnight — never `new Date("YYYY-MM-DD")`, which
+  parses as UTC and shifts the day
