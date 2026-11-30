@@ -1,6 +1,6 @@
 # ColonyOS — Technical Manual
 
-**Version:** 3.1.0  
+**Version:** 3.1.1  
 **Last updated:** 30 November 2026  
 **Audience:** Lab manager / colony editor  
 **App URL:** https://shreythaker.github.io/ColonyOS/
@@ -563,3 +563,22 @@ Released 30 November 2026.
 - Email notification delivery is still UI-only. No mail is actually sent.
 - The conflict dialog resolves at whole-snapshot granularity. It does not merge changes
   record by record, so choosing a side discards the other side's unpushed work.
+
+### 3.1.1 (same day)
+A follow-up fix. As the editor, the app was loading colony data from GitHub's public
+file URL, which is served through a cache that can lag several minutes behind. Two
+consequences, both now fixed:
+
+- **"Last synced" could go backwards.** Immediately after a push Settings showed the
+  correct time, but refreshing the page showed an earlier one — the cache was still
+  serving the previous version.
+- **False conflicts.** That same timestamp is what the conflict check compares against,
+  so a stale value could make your *own* next push look like someone else's conflicting
+  edit, on a single laptop with no second editor involved.
+
+As the editor you now read through the authenticated API, which is immediately
+consistent. Viewers still use the public URL — they never push, so a few minutes of lag
+only affects how fresh their view is, never data safety.
+
+If you are testing conflict detection, use 3.1.1 or later. On 3.1.0 a conflict dialog
+could appear for this reason rather than a genuine two-device clash.
