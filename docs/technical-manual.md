@@ -1,6 +1,6 @@
 # ColonyOS — Technical Manual
 
-**Version:** 3.1.1  
+**Version:** 3.1.2  
 **Last updated:** 30 November 2026  
 **Audience:** Lab manager / colony editor  
 **App URL:** https://shreythaker.github.io/ColonyOS/
@@ -580,5 +580,18 @@ As the editor you now read through the authenticated API, which is immediately
 consistent. Viewers still use the public URL — they never push, so a few minutes of lag
 only affects how fresh their view is, never data safety.
 
-If you are testing conflict detection, use 3.1.1 or later. On 3.1.0 a conflict dialog
-could appear for this reason rather than a genuine two-device clash.
+### 3.1.2 (same day)
+A one-character bug in 3.1.1 made the editor unable to read colony data from GitHub at
+all. Symptoms were: the "last synced" line vanished after a refresh, **Pull from
+GitHub** reported "No colony data found on GitHub yet" on every machine, and a second
+laptop could not see changes pushed from the first.
+
+Pushing always worked, so no data was lost — the file on GitHub was correct the whole
+time, it just could not be read back.
+
+**Important:** the same bug also meant conflict detection never actually ran, from
+3.1.0 until this fix. It appeared to be active but was skipped every time, so two
+devices could still overwrite each other silently during that window.
+
+**Test conflict detection on 3.1.2 or later.** Earlier versions will not produce a
+conflict dialog at all.

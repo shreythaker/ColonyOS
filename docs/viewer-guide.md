@@ -1,11 +1,11 @@
 # ColonyOS — Viewer Guide
 
 **App URL:** https://shreythaker.github.io/ColonyOS/
-**App version:** 3.1.1 · **Guide updated:** 30 November 2026
+**App version:** 3.1.2 · **Guide updated:** 30 November 2026
 
 This guide is for lab members who want to check on the colony. You don't need an account or password — just open the link and the latest data loads automatically. It works on a phone as well as a computer.
 
-> **Checking the version:** the number next to the ColonyOS name in the top-left corner should read **v3.1.1**. If it shows something older, do a hard refresh (**Ctrl + Shift + R**, or **Cmd + Shift + R** on a Mac).
+> **Checking the version:** the number next to the ColonyOS name in the top-left corner should read **v3.1.2**. If it shows something older, do a hard refresh (**Ctrl + Shift + R**, or **Cmd + Shift + R** on a Mac).
 
 ---
 
