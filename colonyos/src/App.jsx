@@ -333,14 +333,14 @@ function NotesCell({notes, isCarrier}) {
     </>
   );
 }
-const Card  = ({children,style={}}) => {
+const Card  = ({children,style={},className=""}) => {
   const C = useC();
-  return <div style={{background:C.surf,border:`1px solid ${C.bdr}`,borderRadius:12,padding:20,...style}}>{children}</div>;
+  return <div className={`cos-card ${className}`.trim()} style={{background:C.surf,border:`1px solid ${C.bdr}`,borderRadius:12,padding:20,...style}}>{children}</div>;
 };
-const Th = ({children,style={}}) => {
+const Th = ({children,style={},scope="col"}) => {
   const C = useC();
   return (
-    <th style={{padding:"9px 12px",textAlign:"center",verticalAlign:"middle",fontSize:11,fontWeight:700,color:C.muted,
+    <th scope={scope} style={{padding:"9px 12px",textAlign:"center",verticalAlign:"middle",fontSize:11,fontWeight:700,color:C.muted,
       letterSpacing:.8,textTransform:"uppercase",borderBottom:`1px solid ${C.bdr}`,whiteSpace:"nowrap",...style}}>
       {children}
     </th>
@@ -373,6 +373,21 @@ const TextArea = ({style={},...p}) => {
   return <textarea {...p} style={{background:C.surf2,border:`1px solid ${C.bdr2}`,borderRadius:8,
     color:C.txt,padding:"8px 11px",fontSize:13,fontFamily:"inherit",outline:"none",resize:"vertical",...style}}/>;
 };
+/* Inline, non-blocking validation message. Replaces window.alert(), which blocks the
+   whole tab, can't be styled, and is suppressed outright in some embedded contexts. */
+const FormError = ({msg}) => {
+  const C = useC();
+  if(!msg) return null;
+  return (
+    <div role="alert" style={{display:"flex",alignItems:"flex-start",gap:8,marginTop:14,
+      padding:"9px 13px",borderRadius:8,background:"rgba(248,81,73,.11)",
+      border:`1px solid ${C.danger}44`,fontSize:12.5,color:C.txt,lineHeight:1.5}}>
+      <AlertCircle size={14} style={{color:C.danger,flexShrink:0,marginTop:1}}/>
+      <span>{msg}</span>
+    </div>
+  );
+};
+
 const Modal = ({title,onClose,children,width=480}) => {
   const C = useC();
   const panelRef = useRef(null);
@@ -499,6 +514,7 @@ const SubTabs = ({tabs, active, onChange}) => {
 
 function AddCageModal({onClose, onAdd, litters, cages=[]}) {
   const C = useC();
+  const [err,setErr] = useState("");
   const [form,setForm] = useState({dlarId:"",strain:"A",sex:"M",mouseCount:1,dob:"",activationDate:"",parentLitterId:"",notes:""});
   const set = k => e => setForm(f=>({...f,[k]:e.target.value}));
   return (
@@ -531,10 +547,11 @@ function AddCageModal({onClose, onAdd, litters, cages=[]}) {
           <Label>Notes</Label>
           <Input value={form.notes} onChange={set("notes")} style={{width:"100%"}} placeholder="Optional"/></div>
       </div>
+      <FormError msg={err}/>
       <div style={{display:"flex",justifyContent:"flex-end",gap:10,marginTop:20}}>
         <button onClick={onClose} style={btn({background:C.surf2,color:C.muted})}>Cancel</button>
         <button onClick={()=>{
-          if(!form.dob){alert("DOB required");return;}
+          if(!form.dob){setErr("DOB required");return;}
           onAdd({...form,id:nextSeqId(cages,"C"),mouseCount:+form.mouseCount,status:"active",hasBreed:false,
             dlarId:form.dlarId||null,litterHistory:[],parentLitterId:form.parentLitterId||null,
             createdAt:todayStr,activationDate:form.activationDate||todayStr,deactivationDate:null,experimentId:null});
@@ -547,6 +564,7 @@ function AddCageModal({onClose, onAdd, litters, cages=[]}) {
 
 function SplitCageModal({cage, onClose, onSplit, addLog, allCages=[]}) {
   const C = useC();
+  const [err,setErr] = useState("");
   const max = cage.mouseCount - 1;
   const [count,setCount] = useState(1);
   return (
@@ -566,10 +584,11 @@ function SplitCageModal({cage, onClose, onSplit, addLog, allCages=[]}) {
       <div style={{padding:"10px 14px",background:C.surf2,borderRadius:8,fontSize:12,color:C.muted,marginBottom:14}}>
         Result: <strong style={{color:C.txt}}>{cage.id}</strong> keeps {cage.mouseCount-count} · New cage gets {count}
       </div>
+      <FormError msg={err}/>
       <div style={{display:"flex",justifyContent:"flex-end",gap:10}}>
         <button onClick={onClose} style={btn({background:C.surf2,color:C.muted})}>Cancel</button>
         <button onClick={()=>{
-          if(count<1||count>max){alert(`Split count must be 1–${max}`);return;}
+          if(count<1||count>max){setErr(`Split count must be 1–${max}`);return;}
           const newId = nextSeqId(allCages,"C");
           onSplit(cage.id, count, newId);
           addLog("cage_split",`Split ${count} mouse(es) from ${cage.id} → new cage ${newId}`,[cage.id,newId]);
@@ -625,6 +644,7 @@ function MergeCageModal({sourceCage, cages, onClose, onMerge, addLog}) {
 
 function AddMatingPairModal({cages, litters, matingPairs=[], onClose, onAdd}) {
   const C = useC();
+  const [err,setErr] = useState("");
   const [form,setForm] = useState({type:"pair",strain:"A",maleCageId:"",femaleCageIds:[""],notes:""});
   const set = k => e => setForm(f=>({...f,[k]:e.target.value}));
   const males   = cages.filter(c=>c.sex==="M"&&["active","mating"].includes(c.status));
@@ -722,10 +742,11 @@ function AddMatingPairModal({cages, litters, matingPairs=[], onClose, onAdd}) {
         )}
         <div><Label>Notes</Label><Input value={form.notes} onChange={set("notes")} style={{width:"100%"}} placeholder="Optional"/></div>
       </div>
+      <FormError msg={err}/>
       <div style={{display:"flex",justifyContent:"flex-end",gap:10,marginTop:20}}>
         <button onClick={onClose} style={btn({background:C.surf2,color:C.muted})}>Cancel</button>
         <button disabled={genotypeValid===false} onClick={()=>{
-          if(!form.maleCageId||!form.femaleCageIds[0]){alert("Select male and female cage(s)");return;}
+          if(!form.maleCageId||!form.femaleCageIds[0]){setErr("Select male and female cage(s)");return;}
           const id=nextSeqId(matingPairs,"MP"), lid=nextSeqId(litters,"L");
           onAdd({
             pair:{id,type:isHarem?"harem":"pair",strain:form.strain,maleCageId:form.maleCageId,
@@ -903,6 +924,7 @@ function UpdateLitterModal({litter, cages, onClose, onUpdate}) {
 
 function AddLitterModal({cages, litters=[], onClose, onAdd}) {
   const C = useC();
+  const [err,setErr] = useState("");
   const [form,setForm] = useState({
     strain:"A", motherCageId:"", fatherCageId:"",
     status:"gestating", expectedBirthDate:"", birthDate:"", weanDate:"",
@@ -981,13 +1003,14 @@ function AddLitterModal({cages, litters=[], onClose, onAdd}) {
           </div>
         </>)}
       </div>
+      <FormError msg={err}/>
       <div style={{display:"flex",justifyContent:"flex-end",gap:10,marginTop:20}}>
         <button onClick={onClose} style={btn({background:C.surf2,color:C.muted})}>Cancel</button>
         <button onClick={()=>{
-          if(!form.motherCageId||!form.fatherCageId){alert("Select mother and father cages (or choose Unknown)");return;}
-          if(form.status==="gestating"&&!form.expectedBirthDate){alert("Enter expected birth date");return;}
-          if(form.status==="born"&&!form.birthDate){alert("Enter birth date");return;}
-          if(isWeaned&&!form.birthDate){alert("Enter birth date");return;}
+          if(!form.motherCageId||!form.fatherCageId){setErr("Select mother and father cages (or choose Unknown)");return;}
+          if(form.status==="gestating"&&!form.expectedBirthDate){setErr("Enter expected birth date");return;}
+          if(form.status==="born"&&!form.birthDate){setErr("Enter birth date");return;}
+          if(isWeaned&&!form.birthDate){setErr("Enter birth date");return;}
           const bd = (form.status==="born"||isWeaned) ? form.birthDate : null;
           const wd = isWeaned ? (form.weanDate||null) : (bd?addDays(bd,21):null);
           const toId = v => (v===""||v==="__unknown__") ? null : v;
@@ -1010,6 +1033,7 @@ function AddLitterModal({cages, litters=[], onClose, onAdd}) {
 
 function AddExperimentModal({onClose, onAdd, experiments=[]}) {
   const C = useC();
+  const [err,setErr] = useState("");
   const [form,setForm] = useState({name:"",description:"",targetN:12,startDate:todayStr,notes:""});
   const set = k => e => setForm(f=>({...f,[k]:e.target.value}));
   return (
@@ -1028,10 +1052,11 @@ function AddExperimentModal({onClose, onAdd, experiments=[]}) {
         <div><Label>Notes</Label>
           <TextArea value={form.notes} onChange={set("notes")} rows={2} style={{width:"100%"}}/></div>
       </div>
+      <FormError msg={err}/>
       <div style={{display:"flex",justifyContent:"flex-end",gap:10,marginTop:20}}>
         <button onClick={onClose} style={btn({background:C.surf2,color:C.muted})}>Cancel</button>
         <button onClick={()=>{
-          if(!form.name){alert("Name required");return;}
+          if(!form.name){setErr("Name required");return;}
           onAdd({...form,id:nextSeqId(experiments,"EXP"),strain:"AB",targetN:+form.targetN,enrolledCageIds:[],endDate:null,status:"active"});
           onClose();
         }} style={btn({background:STRAIN_META.AB.color,color:"#fff"})}><FlaskConical size={14}/>Create</button>
@@ -1059,7 +1084,8 @@ function EnrollCagesModal({experiment, cages, onClose, onEnroll}) {
             <label key={c.id} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 14px",
               background:sel.has(c.id)?STRAIN_META.AB.bg:C.surf2,
               border:`1px solid ${sel.has(c.id)?STRAIN_META.AB.border:C.bdr}`,borderRadius:8,cursor:"pointer"}}>
-              <input type="checkbox" checked={sel.has(c.id)} onChange={()=>toggle(c.id)} style={{accentColor:STRAIN_META.AB.color}}/>
+              <input type="checkbox" checked={sel.has(c.id)} onChange={()=>toggle(c.id)}
+                aria-label={`Enroll cage ${c.dlarId||c.id}`} style={{accentColor:STRAIN_META.AB.color}}/>
               <div style={{flex:1}}>
                 <span style={{fontFamily:"monospace",fontWeight:700,color:STRAIN_META.AB.color}}>
                   {c.dlarId||c.id}{c.dlarId&&<span style={{fontWeight:400,color:C.muted}}> ({c.id})</span>}
@@ -1187,7 +1213,7 @@ function LineageView({cages, litters}) {
   },[r1,r2,cages,litters]);
 
   return (
-    <div style={{padding:24,display:"flex",flexDirection:"column",gap:20}}>
+    <div className="cos-pagepad" style={{padding:24,display:"flex",flexDirection:"column",gap:20}}>
       {/* Pedigree tree */}
       <Card>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:10}}>
@@ -1752,6 +1778,7 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
       <tr key={c.id} style={{background:selected.has(c.id)?C.accent+"12":ageOut?C.danger+"08":"transparent"}}>
         <Td style={{textAlign:"center",width:36}}>
           <input type="checkbox" checked={selected.has(c.id)} onChange={()=>toggleSel(c.id)}
+            aria-label={`Select cage ${c.dlarId||c.id}`}
             style={{cursor:"pointer",accentColor:C.accent}}/>
         </Td>
         <Td style={{textAlign:"center"}}><span style={{fontFamily:"monospace",fontWeight:700,color:c.dlarId?C.txt:C.muted}}>{c.dlarId||"—"}</span></Td>
@@ -1806,6 +1833,7 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
         <Th style={{width:36,textAlign:"center"}}>
           <input type="checkbox" checked={allSel} ref={el=>{if(el)el.indeterminate=someSel;}}
             onChange={()=>toggleGrpSel(cageIds)}
+            aria-label="Select all cages in this status group"
             style={{cursor:"pointer",accentColor:C.accent}}/>
         </Th>
         <Th>DLAR ID</Th><Th>Colony ID</Th><Th>Strain</Th><Th>Sex</Th><Th>Count</Th>
@@ -1824,7 +1852,7 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
   };
 
   return (
-    <div style={{padding:24,display:"flex",flexDirection:"column",gap:14}}>
+    <div className="cos-pagepad" style={{padding:24,display:"flex",flexDirection:"column",gap:14}}>
       <SubTabs tabs={[["cages","Current Cages"],["deleted","Deleted Cages"],["audit","Audit Log"]]} active={sub} onChange={setSub}/>
 
       {sub==="cages" && <>
@@ -1912,7 +1940,7 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
               </button>
               {open&&(
                 <div style={{border:`1px solid ${meta.col}30`,borderTop:"none",borderRadius:"0 0 8px 8px",overflowX:"auto",background:C.surf}}>
-                  <table style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed"}}>
+                  <table className="cos-wide" style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed"}}>
                     <CageColGroup/>
                     <CageTableHead cageIds={grp.map(c=>c.id)}/>
                     <tbody>{grp.map(c=>renderRow(c))}</tbody>
@@ -2116,7 +2144,7 @@ function Dashboard({cages, litters, matingPairs, settings}) {
   );
 
   return (
-    <div style={{padding:24,display:"flex",flexDirection:"column",gap:20}}>
+    <div className="cos-pagepad" style={{padding:24,display:"flex",flexDirection:"column",gap:20}}>
       <div style={{display:"flex",flexWrap:"wrap",gap:14}}>
         {statCard(<Activity size={22}/>,"Total Mice",totalMice,`${activeCages} cages`)}
         {statCard(<DollarSign size={22}/>,"Est. Monthly",`$${activeCages*30}`,`$${activeCages}/day`,C.warn)}
@@ -2323,7 +2351,7 @@ function Breeding({cages, litters, matingPairs, setLitters, setMatingPairs, setC
   const PAIR_STATUSES = pairSub==="retired" ? ["retired"] : ["waiting","pregnant","birthed"];
 
   return (
-    <div style={{padding:24,display:"flex",flexDirection:"column",gap:14}}>
+    <div className="cos-pagepad" style={{padding:24,display:"flex",flexDirection:"column",gap:14}}>
       <SubTabs tabs={[["pairs","Mating Pairs"],["litters","Litters"]]} active={sub} onChange={setSub}/>
 
       {sub==="pairs" && <>
@@ -2359,7 +2387,7 @@ function Breeding({cages, litters, matingPairs, setLitters, setMatingPairs, setC
                             {st} ({grp.length})
                           </div>
                           <div style={{overflowX:"auto"}}>
-                            <table style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed"}}>
+                            <table className="cos-wide" style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed"}}>
                               <colgroup>
                                 <col style={{width:"14%"}}/><col style={{width:"8%"}}/><col style={{width:"13%"}}/>
                                 <col style={{width:"22%"}}/><col style={{width:"11%"}}/><col style={{width:"13%"}}/>
@@ -2454,7 +2482,7 @@ function Breeding({cages, litters, matingPairs, setLitters, setMatingPairs, setC
                   <div style={{padding:"14px 20px",color:C.muted,fontSize:13}}>No {litSub} litters.</div>
                 ) : litSub==="deleted" ? (
                   <div style={{overflowX:"auto"}}>
-                    <table style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed"}}>
+                    <table className="cos-wide" style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed"}}>
                       <colgroup>
                         <col style={{width:"11%"}}/><col style={{width:"9%"}}/><col style={{width:"9%"}}/>
                         <col style={{width:"10%"}}/><col style={{width:"11%"}}/><col style={{width:"34%"}}/><col style={{width:"16%"}}/>
@@ -2489,7 +2517,7 @@ function Breeding({cages, litters, matingPairs, setLitters, setMatingPairs, setC
                   </div>
                 ) : (
                   <div style={{overflowX:"auto"}}>
-                    <table style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed"}}>
+                    <table className="cos-wide" style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed"}}>
                       <colgroup>
                         <col style={{width:"11%"}}/><col style={{width:"9%"}}/><col style={{width:"9%"}}/>
                         <col style={{width:"15%"}}/><col style={{width:"13%"}}/><col style={{width:"11%"}}/>
@@ -2587,7 +2615,7 @@ function ExperimentsView({experiments, cages, setExperiments, setCages, addLog})
   const EXP_STATUS_COL = {planned:C.muted, active:C.warn, completed:C.success};
 
   return (
-    <div style={{padding:24,display:"flex",flexDirection:"column",gap:16}}>
+    <div className="cos-pagepad" style={{padding:24,display:"flex",flexDirection:"column",gap:16}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
         <div style={{display:"flex",alignItems:"center",gap:10}}>
           <FlaskConical size={18} style={{color:STRAIN_META.AB.color}}/>
@@ -2950,7 +2978,7 @@ function Planner({cages, matingPairs}) {
   });
 
   return (
-    <div style={{padding:24,display:"flex",flexDirection:"column",gap:20}}>
+    <div className="cos-pagepad" style={{padding:24,display:"flex",flexDirection:"column",gap:20}}>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}}>
         <Card>
           <div style={{fontSize:13,fontWeight:700,color:C.txt,marginBottom:16,display:"flex",alignItems:"center",gap:8}}>
@@ -3029,7 +3057,7 @@ function Costs({cages}) {
   },[cages]);
 
   return (
-    <div style={{padding:24,display:"flex",flexDirection:"column",gap:20}}>
+    <div className="cos-pagepad" style={{padding:24,display:"flex",flexDirection:"column",gap:20}}>
       <div style={{display:"grid",gridTemplateColumns:"2fr 1fr",gap:16}}>
         <Card>
           <div style={{fontWeight:700,fontSize:13,color:C.txt,marginBottom:14}}>Monthly Cage-Day Costs</div>
@@ -3087,17 +3115,24 @@ function SettingsPanel({settings, setSettings, litters,
   const [unlocked,setUnlocked] = useState(false);
   const [confirmReset,setConfirmReset] = useState(false);
   const [localPat,setLocalPat] = useState(githubPat||"");
+  const [pwErr,setPwErr]           = useState("");
+  const [importResult,setImportResult] = useState(null); // {ok,msg}
   const fileRef = useRef(null);
 
   const set = k => e => setSettings(s=>({...s,[k]:e.target.type==="checkbox"?e.target.checked:e.target.value}));
   const upcoming = litters.filter(l=>l.weanDate&&!l.deleted&&daysUntil(l.weanDate)>=0&&daysUntil(l.weanDate)<=settings.weanAlertDays);
 
   const handleBackup = () => doBackupExport(cages, litters, matingPairs, experiments, auditLog, archivedLogs, settings);
+  const tryUnlock = () => {
+    if(pwInput==="SDT"){ setUnlocked(true); setPwErr(""); }
+    else { setPwInput(""); setPwErr("Incorrect password."); }
+  };
   const handleImport = e => {
     const file = e.target.files[0];
     if(!file) return;
-    doImport(file, {setCages,setLitters,setMatingPairs,setExperiments,setSettings,setAuditLog,setArchivedLogs});
-    markDirty?.();
+    setImportResult(null);
+    doImport(file, {setCages,setLitters,setMatingPairs,setExperiments,setSettings,setAuditLog,setArchivedLogs},
+      res => { setImportResult(res); if(res.ok) markDirty?.(); });
     e.target.value="";
   };
   const handleHardReset = () => {
@@ -3111,7 +3146,7 @@ function SettingsPanel({settings, setSettings, litters,
   };
 
   return (
-    <div style={{padding:24,display:"flex",flexDirection:"column",gap:20,maxWidth:640}}>
+    <div className="cos-pagepad" style={{padding:24,display:"flex",flexDirection:"column",gap:20,maxWidth:640}}>
       <SubTabs tabs={[["general","General"],["advanced","Advanced Settings"]]} active={sub} onChange={v=>{setSub(v);setPwInput("");setUnlocked(false);setConfirmReset(false);}}/>
 
       {sub==="general"&&<>
@@ -3151,7 +3186,7 @@ function SettingsPanel({settings, setSettings, litters,
               <button onClick={()=>setGithubPat(localPat.trim())}
                 style={btn({background:C.accent,color:"#fff"})}>Save PAT</button>
               {githubPat&&<>
-                <button onClick={doGitHubSave} disabled={ghStatus==="saving"||ghStatus==="loading"}
+                <button onClick={()=>doGitHubSave()} disabled={ghStatus==="saving"||ghStatus==="loading"}
                   style={btn({background:C.success+"22",color:C.success,border:`1px solid ${C.success}44`,
                     opacity:ghStatus==="saving"||ghStatus==="loading"?0.6:1})}>
                   <GitBranch size={13}/>{ghStatus==="saving"?"Saving…":"↑ Save to GitHub"}
@@ -3214,13 +3249,14 @@ function SettingsPanel({settings, setSettings, litters,
           <div style={{fontSize:13,color:C.muted,marginBottom:16}}>
             This area contains destructive operations. Enter the lab password to continue.
           </div>
-          <div style={{display:"flex",gap:10,alignItems:"center"}}>
-            <Input type="password" value={pwInput} onChange={e=>setPwInput(e.target.value)}
-              onKeyDown={e=>{ if(e.key==="Enter"){ if(pwInput==="SDT") setUnlocked(true); else{ setPwInput(""); alert("Incorrect password."); } } }}
+          <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
+            <Input type="password" value={pwInput} aria-label="Lab password"
+              onChange={e=>{ setPwInput(e.target.value); if(pwErr) setPwErr(""); }}
+              onKeyDown={e=>{ if(e.key==="Enter") tryUnlock(); }}
               placeholder="Password" style={{width:200}}/>
-            <button onClick={()=>{ if(pwInput==="SDT") setUnlocked(true); else{ setPwInput(""); alert("Incorrect password."); } }}
-              style={btn({background:C.accent,color:"#fff"})}>Unlock</button>
+            <button onClick={tryUnlock} style={btn({background:C.accent,color:"#fff"})}>Unlock</button>
           </div>
+          <FormError msg={pwErr}/>
         </Card>
       )}
 
@@ -3246,6 +3282,17 @@ function SettingsPanel({settings, setSettings, litters,
               Restore all data from a ColonyOS v2 backup Excel file. <strong style={{color:C.warn}}>This will overwrite all current data.</strong> A backup is recommended before importing.
             </div>
             <input ref={fileRef} type="file" accept=".xlsx" style={{display:"none"}} onChange={handleImport}/>
+            {importResult && (
+              <div role="status" style={{display:"flex",alignItems:"flex-start",gap:8,marginBottom:12,
+                padding:"10px 13px",borderRadius:8,fontSize:12.5,lineHeight:1.5,color:C.txt,
+                background:importResult.ok?"rgba(63,185,80,.11)":"rgba(248,81,73,.11)",
+                border:`1px solid ${importResult.ok?C.success:C.danger}44`}}>
+                {importResult.ok
+                  ? <CheckCircle2 size={14} style={{color:C.success,flexShrink:0,marginTop:1}}/>
+                  : <AlertCircle  size={14} style={{color:C.danger,flexShrink:0,marginTop:1}}/>}
+                <span>{importResult.msg}</span>
+              </div>
+            )}
             <button onClick={()=>fileRef.current?.click()} style={btn({background:C.accent+"22",color:C.accent,border:`1px solid ${C.accent}44`})}>
               ⬆ Choose .xlsx File to Import
             </button>
@@ -3367,7 +3414,8 @@ function doBackupExport(cages, litters, matingPairs, experiments, auditLog, arch
   XLSX.writeFile(wb, `ColonyOS_Backup_${stamp}.xlsx`);
 }
 
-function doImport(file, setters) {
+/* onResult({ok,msg}) lets the caller render the outcome inline. */
+function doImport(file, setters, onResult=()=>{}) {
   const reader = new FileReader();
   reader.onload = e => {
     try {
@@ -3381,7 +3429,7 @@ function doImport(file, setters) {
       const meta = ws("_Metadata");
       const schemaVer = meta.find(r=>r.Key==="SchemaVersion")?.Value;
       if(schemaVer!=="2"&&schemaVer!==2){
-        alert("Unrecognised backup schema version. Only ColonyOS v2 backups can be imported.");
+        onResult({ok:false,msg:"Unrecognised backup schema version. Only ColonyOS v2 backups can be imported."});
         return;
       }
 
@@ -3446,9 +3494,9 @@ function doImport(file, setters) {
       setters.setSettings(s=>({...s,...settings}));
       setters.setAuditLog(auditLog);
       setters.setArchivedLogs(archivedLogs);
-      alert(`Import successful!\n${cages.length} cages · ${litters.length} litters · ${matingPairs.length} pairs · ${experiments.length} experiments`);
+      onResult({ok:true,msg:`Imported ${cages.length} cages · ${litters.length} litters · ${matingPairs.length} pairs · ${experiments.length} experiments. Push to GitHub to publish.`});
     } catch(err) {
-      alert("Import failed: "+err.message);
+      onResult({ok:false,msg:"Import failed: "+err.message});
     }
   };
   reader.readAsArrayBuffer(file);
@@ -3649,35 +3697,62 @@ export default function App() {
         ::-webkit-scrollbar-thumb{background:${C.bdr2};border-radius:3px;}
         input[type=date]::-webkit-calendar-picker-indicator{filter:${darkMode?"invert(.5)":"none"};}
         select option{background:${C.surf2};} textarea{box-sizing:border-box;}
+
+        /* Keyboard focus must be visible — several controls are icon-only. */
+        :focus-visible{outline:2px solid ${C.accent};outline-offset:2px;border-radius:4px;}
+
+        /* Phone / narrow-tablet layout. The vivarium is a phone-in-hand context, so the
+           nav scrolls horizontally rather than wrapping into an unusable pile, and wide
+           tables scroll inside their card instead of pushing the page sideways. */
+        @media (max-width: 860px) {
+          .cos-header   { padding: 0 12px !important; }
+          .cos-headrow  { height:auto !important; flex-wrap:wrap; row-gap:6px; padding:8px 0; }
+          .cos-nav      { order:3; width:100%; overflow-x:auto; padding-bottom:3px;
+                          scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+          .cos-nav button { flex:0 0 auto; }
+          .cos-actions  { margin-left:auto; }
+          .cos-statusbar{ padding:5px 12px !important; gap:10px !important; font-size:10.5px !important; }
+          .cos-card     { overflow-x:auto; }
+          .cos-wide     { min-width:780px; }
+          .cos-pagepad  { padding:14px !important; }
+        }
+        @media (max-width: 520px) {
+          .cos-hidesm   { display:none !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          *{transition:none !important; animation-duration:.01ms !important;}
+        }
       `}</style>
 
       {/* Header */}
-      <div style={{background:C.surf,borderBottom:`1px solid ${C.bdr}`,padding:"0 22px",position:"sticky",top:0,zIndex:50}}>
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",height:54}}>
+      <div className="cos-header" style={{background:C.surf,borderBottom:`1px solid ${C.bdr}`,padding:"0 22px",position:"sticky",top:0,zIndex:50}}>
+        <div className="cos-headrow" style={{display:"flex",alignItems:"center",justifyContent:"space-between",height:54}}>
           <div style={{display:"flex",alignItems:"center",gap:8}}>
             <MouseIcon size={20} color={C.txt}/>
             <span style={{fontWeight:800,fontSize:14,color:C.txt,letterSpacing:-.5}}>ColonyOS</span>
-            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.0.1</span>
+            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.1.0</span>
             {loaded && !githubPat && (
-              <span style={{fontSize:10,color:storageOk?C.success:C.muted,marginLeft:2}}>
+              <span role="status" aria-live="polite" style={{fontSize:10,color:storageOk?C.success:C.muted,marginLeft:2}}>
                 {storageOk?"● Saved":"● Local only"}
               </span>
             )}
             {loaded && githubPat && (
-              <span style={{fontSize:10,marginLeft:2,color:ghDirty?C.warn:ghStatus==="synced"?C.success:ghStatus==="error"?C.danger:ghStatus==="loading"||ghStatus==="saving"?C.warn:C.muted}}>
+              <span role="status" aria-live="polite" style={{fontSize:10,marginLeft:2,color:ghDirty?C.warn:ghStatus==="synced"?C.success:ghStatus==="error"?C.danger:ghStatus==="loading"||ghStatus==="saving"?C.warn:C.muted}}>
                 {ghStatus==="saving"?"● Saving…":ghStatus==="loading"?"● Loading…":ghStatus==="error"?"● Sync error":ghDirty?"● Unsaved changes":"● GitHub synced"}
               </span>
             )}
           </div>
-          <nav style={{display:"flex",gap:1,alignItems:"center"}}>
+          <nav className="cos-nav" role="tablist" aria-label="Main sections" style={{display:"flex",gap:1,alignItems:"center"}}>
             <button onClick={()=>setDarkMode(d=>!d)} title={darkMode?"Switch to light mode":"Switch to dark mode"}
+              aria-label={darkMode?"Switch to light mode":"Switch to dark mode"}
               style={{display:"flex",alignItems:"center",justifyContent:"center",width:30,height:30,
                 background:"transparent",border:`1px solid ${C.bdr2}`,borderRadius:7,
                 color:C.muted,cursor:"pointer",transition:"all .15s",marginRight:6}}>
               {darkMode ? <Sun size={14}/> : <Moon size={14}/>}
             </button>
             {TABS.map(t=>(
-              <button key={t.id} onClick={()=>setTab(t.id)} style={{
+              <button key={t.id} onClick={()=>setTab(t.id)}
+                role="tab" aria-selected={tab===t.id} aria-controls="cos-panel" style={{
                 display:"flex",alignItems:"center",gap:5,padding:"5px 12px",
                 background:tab===t.id?C.surf2:"transparent",
                 color:tab===t.id?C.txt:C.muted,
@@ -3688,10 +3763,11 @@ export default function App() {
               </button>
             ))}
           </nav>
-          <div style={{display:"flex",alignItems:"center",gap:10}}>
-            <span style={{fontSize:11,color:C.muted,fontFamily:"monospace"}}>{totalMice}m · {activeCages}c · ${activeCages}/d</span>
+          <div className="cos-actions" style={{display:"flex",alignItems:"center",gap:10}}>
+            <span className="cos-hidesm" style={{fontSize:11,color:C.muted,fontFamily:"monospace"}}
+              aria-label={`${totalMice} mice in ${activeCages} cages, ${activeCages} dollars per day`}>{totalMice}m · {activeCages}c · ${activeCages}/d</span>
             {githubPat&&(
-              <button onClick={doGitHubSave} disabled={ghStatus==="saving"||ghStatus==="loading"}
+              <button onClick={()=>doGitHubSave()} disabled={ghStatus==="saving"||ghStatus==="loading"}
                 style={btn({background:ghDirty?C.warn+"22":C.accent+"22",color:ghStatus==="saving"?C.warn:ghDirty?C.warn:ghStatus==="synced"?C.success:C.accent,
                   border:`1px solid ${ghDirty?C.warn:ghStatus==="synced"?C.success:C.accent}44`,padding:"5px 12px",fontSize:12,
                   opacity:ghStatus==="saving"||ghStatus==="loading"?0.6:1})}>
@@ -3707,7 +3783,7 @@ export default function App() {
       </div>
 
       {/* Status bar */}
-      <div style={{background:C.surf2,borderBottom:`1px solid ${C.bdr}`,padding:"5px 22px",fontSize:11,color:C.muted,display:"flex",gap:16,flexWrap:"wrap"}}>
+      <div className="cos-statusbar" style={{background:C.surf2,borderBottom:`1px solid ${C.bdr}`,padding:"5px 22px",fontSize:11,color:C.muted,display:"flex",gap:16,flexWrap:"wrap"}}>
         <span data-day-tick={dayTick}>📅 <strong style={{color:C.txt}}>{TODAY.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}</strong></span>
         {["A","B","AB"].map(s=>(
           <span key={s}>
@@ -3733,7 +3809,8 @@ export default function App() {
       )}
 
       {/* Main content */}
-      <div style={{maxWidth:1240,margin:"0 auto"}}>
+      <div id="cos-panel" role="tabpanel" aria-label={TABS.find(t=>t.id===tab)?.label||"Content"}
+        style={{maxWidth:1240,margin:"0 auto"}}>
         {tab==="dashboard"   && <Dashboard   cages={cages} litters={litters} matingPairs={matingPairs} settings={settings}/>}
         {tab==="colony"      && <Colony      cages={cages} setCages={setCages} litters={litters} setLitters={setLitters} matingPairs={matingPairs} setMatingPairs={setMatingPairs} auditLog={auditLog} setAuditLog={setAuditLog} archivedLogs={archivedLogs} setArchivedLogs={setArchivedLogs} addLog={addLog}/>}
         {tab==="breeding"    && <Breeding    cages={cages} litters={litters} matingPairs={matingPairs} setLitters={setLitters} setMatingPairs={setMatingPairs} setCages={setCages} addLog={addLog}/>}
