@@ -3584,12 +3584,26 @@ export default function App() {
     const pat = getStoredPat();
     const localDirty = getStoredDirty();
     if(pat) setGhStatus("loading");
-    ghLoad().then(d=>{
+    // Editors read through the authenticated Contents API, which is read-after-write
+    // consistent. raw.githubusercontent.com is a CDN sending Cache-Control: max-age=300,
+    // so it can serve a copy several minutes old. That staleness is harmless for a
+    // viewer but poisonous for an editor: it would both misreport "last synced" and set
+    // a stale conflict baseline, producing false conflicts on a single device.
+    const readRemote = pat ? ghFetchMeta(pat).then(m=>m.data) : ghLoad();
+    readRemote.then(d=>{
+      if(!d){ if(pat){ setGhStatus("synced"); setGhDirty(false); } return; }  // nothing pushed yet
       const ghTime  = d.savedAt ? new Date(d.savedAt).getTime() : 0;
       const locTime = localSavedAt ? new Date(localSavedAt).getTime() : 0;
       const shouldApply = !pat || localDirty || ghTime >= locTime;
       if(shouldApply){ applyData(d); }
-      if(pat){ setGhStatus("synced"); setGhLastSynced(d.savedAt||null); setGhDirty(false); }
+      if(pat){
+        setGhStatus("synced");
+        // The baseline must name the GitHub version our in-memory state descends from.
+        // When we keep local state (newer and clean, i.e. already pushed), that is the
+        // local stamp — not the remote one we just declined.
+        setGhLastSynced(shouldApply ? (d.savedAt||null) : (localSavedAt||d.savedAt||null));
+        setGhDirty(false);
+      }
     }).catch(()=>{ if(pat) setGhStatus(null); });
   },[applyData]);
 
@@ -3666,11 +3680,14 @@ export default function App() {
   const doGitHubLoad = useCallback(async()=>{
     setGhStatus("loading"); setGhMsg(""); setGhConflict(null);
     try {
-      const d = await ghLoad();
+      // Same reasoning as the mount read: an editor pulling must get the authoritative
+      // copy, since this call also resets the conflict baseline.
+      const d = githubPat ? (await ghFetchMeta(githubPat)).data : await ghLoad();
+      if(!d) throw new Error("No colony data found on GitHub yet.");
       applyData(d);
       setGhStatus("synced"); setGhLastSynced(d.savedAt||new Date().toISOString()); setGhDirty(false);
     } catch(e){ setGhStatus("error"); setGhMsg(e.message); }
-  },[applyData]);
+  },[applyData,githubPat]);
 
   const totalMice   = cages.filter(c=>!["euthanized","retired"].includes(c.status)).reduce((s,c)=>s+c.mouseCount,0);
   const activeCages = cages.filter(c=>!["euthanized","retired"].includes(c.status)).length;
@@ -3730,7 +3747,7 @@ export default function App() {
           <div style={{display:"flex",alignItems:"center",gap:8}}>
             <MouseIcon size={20} color={C.txt}/>
             <span style={{fontWeight:800,fontSize:14,color:C.txt,letterSpacing:-.5}}>ColonyOS</span>
-            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.1.0</span>
+            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.1.1</span>
             {loaded && !githubPat && (
               <span role="status" aria-live="polite" style={{fontSize:10,color:storageOk?C.success:C.muted,marginLeft:2}}>
                 {storageOk?"● Saved":"● Local only"}
