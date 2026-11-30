@@ -47,11 +47,13 @@ const useC = () => useContext(ThemeCtx);
 let C = DARK_C;
 
 /* ═══════════════════════════ UTILITIES ════════════════════════════ */
-const weeksOld  = dob => Math.floor((TODAY - new Date(dob)) / 6048e5);
-const addDays   = (d,n) => { const r=new Date(d); r.setDate(r.getDate()+n); return r.toISOString().split("T")[0]; };
-const fmt       = d => d ? new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "—";
-const fmtSh     = d => d ? new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "—";
-const daysUntil = d => d ? Math.round((new Date(d)-TODAY)/864e5) : null;
+// Parse "YYYY-MM-DD" as local midnight to avoid UTC-offset date shift
+const parseDate = d => { if(!d) return null; const [y,m,day]=d.split("-").map(Number); return new Date(y,m-1,day); };
+const weeksOld  = dob => Math.floor((TODAY - parseDate(dob)) / 6048e5);
+const addDays   = (d,n) => { const r=parseDate(d); r.setDate(r.getDate()+n); return `${r.getFullYear()}-${_p2(r.getMonth()+1)}-${_p2(r.getDate())}`; };
+const fmt       = d => d ? parseDate(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "—";
+const fmtSh     = d => d ? parseDate(d).toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "—";
+const daysUntil = d => d ? Math.round((parseDate(d)-TODAY)/864e5) : null;
 const uid       = pfx => `${pfx}${Date.now().toString(36).toUpperCase()}`;
 const cageLabel = (c, extra="") => {
   const id = c.dlarId ? `${c.dlarId} (${c.id})` : c.id;
@@ -134,10 +136,42 @@ const INIT_SETTINGS = {
 
 /* ═══════════════════════════ STORAGE ══════════════════════════════ */
 const saveState = (s) => {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({...s, savedAt:new Date().toISOString()})); } catch {}
 };
 const loadState = () => {
   try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; }
+};
+
+/* ═══════════════════════════ GITHUB SYNC ══════════════════════════ */
+const GH_REPO    = "shreythaker/ColonyOS";
+const GH_BRANCH  = "main";
+const GH_PATH    = "data/colony.json";
+const GH_PAT_KEY   = "colonyos_github_pat";
+const GH_DIRTY_KEY = "colonyos_gh_dirty";
+
+const getStoredPat   = () => { try { return localStorage.getItem(GH_PAT_KEY)||""; } catch { return ""; } };
+const storePatLocal  = p  => { try { localStorage.setItem(GH_PAT_KEY, p); } catch {} };
+const clearStoredPat = () => { try { localStorage.removeItem(GH_PAT_KEY); } catch {} };
+const getStoredDirty = () => { try { return localStorage.getItem(GH_DIRTY_KEY)==="1"; } catch { return false; } };
+const setStoredDirty = v  => { try { if(v) localStorage.setItem(GH_DIRTY_KEY,"1"); else localStorage.removeItem(GH_DIRTY_KEY); } catch {} };
+
+const ghApiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${GH_PATH}`;
+
+const ghLoad = async () => {
+  const url = `https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/${GH_PATH}?t=${Date.now()}`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
+const ghSave = async (payload, pat) => {
+  const headers = {Authorization:`Bearer ${pat}`,Accept:"application/vnd.github+json","Content-Type":"application/json"};
+  let sha;
+  try { const r=await fetch(ghApiUrl,{headers}); if(r.ok) sha=(await r.json()).sha; } catch {}
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(payload,null,2))));
+  const body = {message:"Update colony data",content,branch:GH_BRANCH,...(sha?{sha}:{})};
+  const r = await fetch(ghApiUrl,{method:"PUT",headers,body:JSON.stringify(body)});
+  if(!r.ok){ const e=await r.json().catch(()=>({})); throw new Error(e.message||`HTTP ${r.status}`); }
 };
 
 /* ═══════════════════════════ SHARED UI ════════════════════════════ */
@@ -216,6 +250,34 @@ function LitterCountCell({litterHistory=[]}) {
     </>
   );
 }
+function NotesCell({notes, isCarrier}) {
+  const C = useC();
+  const [tipPos, setTipPos] = useState(null);
+  const cellRef = useRef(null);
+  const hasContent = !!(notes || isCarrier);
+  return (
+    <>
+      <div ref={cellRef}
+        onMouseEnter={()=>{ if(!hasContent||!cellRef.current) return; const r=cellRef.current.getBoundingClientRect(); setTipPos({top:r.bottom+6,left:r.left}); }}
+        onMouseLeave={()=>setTipPos(null)}
+        style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:12,color:C.muted,cursor:hasContent?"default":"auto"}}>
+        {notes&&<span>{notes}</span>}
+        {notes&&isCarrier&&" · "}
+        {isCarrier&&<span style={{color:STRAIN_META.AB.color,fontStyle:"italic"}}>Carrying Apcfl/fl-Cdx2Cre pups</span>}
+        {!hasContent&&"—"}
+      </div>
+      {tipPos&&hasContent&&(
+        <div style={{position:"fixed",top:tipPos.top,left:tipPos.left,zIndex:9999,
+          background:"#1c2128",border:"1px solid #444c56",borderRadius:8,
+          padding:"10px 14px",maxWidth:320,
+          boxShadow:"0 6px 20px rgba(0,0,0,.5)",pointerEvents:"none",fontSize:12,lineHeight:1.6}}>
+          {notes&&<div style={{color:"#cdd9e5",marginBottom:isCarrier?6:0}}>{notes}</div>}
+          {isCarrier&&<div style={{color:STRAIN_META.AB.color,fontStyle:"italic"}}>Carrying Apcfl/fl-Cdx2Cre pups</div>}
+        </div>
+      )}
+    </>
+  );
+}
 const Card  = ({children,style={}}) => {
   const C = useC();
   return <div style={{background:C.surf,border:`1px solid ${C.bdr}`,borderRadius:12,padding:20,...style}}>{children}</div>;
@@ -223,7 +285,7 @@ const Card  = ({children,style={}}) => {
 const Th = ({children,style={}}) => {
   const C = useC();
   return (
-    <th style={{padding:"9px 12px",textAlign:"left",fontSize:11,fontWeight:700,color:C.muted,
+    <th style={{padding:"9px 12px",textAlign:"center",verticalAlign:"middle",fontSize:11,fontWeight:700,color:C.muted,
       letterSpacing:.8,textTransform:"uppercase",borderBottom:`1px solid ${C.bdr}`,whiteSpace:"nowrap",...style}}>
       {children}
     </th>
@@ -540,6 +602,7 @@ function EditPairModal({pair, cages, onClose, onSave}) {
     type:pair.type, strain:pair.strain,
     maleCageId:pair.maleCageId, femaleCageIds:[...pair.femaleCageIds],
     setupDate:pair.setupDate, status:pair.status,
+    notes:pair.notes||"",
   });
   const set = k => e => setForm(f=>({...f,[k]:e.target.value}));
   const males   = cages.filter(c=>c.sex==="M"&&c.status!=="euthanized");
@@ -597,6 +660,11 @@ function EditPairModal({pair, cages, onClose, onSave}) {
               )}
             </div>
           ))}
+        </div>
+        <div>
+          <Label>Notes</Label>
+          <TextArea value={form.notes} onChange={set("notes")} rows={2} style={{width:"100%"}}
+            placeholder="Optional notes…"/>
         </div>
       </div>
       <div style={{display:"flex",justifyContent:"flex-end",gap:10,marginTop:20}}>
@@ -1310,7 +1378,7 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
   const [mergeFor,setMergeFor]     = useState(null);
   const [deleteFor,setDeleteFor]   = useState(null);
   const [editFor,setEditFor]       = useState(null);
-  const [collapsed,setCollapsed]   = useState(new Set());
+  const [collapsed,setCollapsed]   = useState(new Set(["euthanized"]));
   const [selected,setSelected]     = useState(new Set());
   const [showBatchAct,setShowBatchAct] = useState(false);
   const [batchDel,setBatchDel]     = useState(false);
@@ -1325,8 +1393,18 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
   const currentCages = cages.filter(c=>!c.isDeleted);
   const deletedCages  = cages.filter(c=> c.isDeleted);
 
+  // Female cages carrying an active (non-weaned, non-deleted) AB cross litter
+  const activeABMothers = new Set(
+    litters
+      .filter(l=>l.strain==="AB"&&!l.deleted&&l.status!=="weaned"&&l.motherCageId)
+      .map(l=>l.motherCageId)
+  );
+
   const filtered = currentCages.filter(c=>{
-    if(fStr!=="All"&&c.strain!==fStr) return false;
+    if(fStr!=="All") {
+      const isABCarrier = c.sex==="F" && activeABMothers.has(c.id);
+      if(fStr==="AB" ? (c.strain!=="AB" && !isABCarrier) : c.strain!==fStr) return false;
+    }
     if(fSex!=="All"&&c.sex!==fSex)   return false;
     if(search){
       const q=search.toLowerCase();
@@ -1391,16 +1469,16 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
       if(haremPair) setHaremSplit({newCage, haremPair, srcId});
     }
   };
-  const confirmHaremSplit = ({newCage, haremPair}) => {
+  const confirmHaremSplit = ({newCage, haremPair, srcId}) => {
     const ld=()=>{const n=new Date();return `${n.getFullYear()}-${_p2(n.getMonth()+1)}-${_p2(n.getDate())}`};
     const today=ld();
     const newPairId = nextSeqId(matingPairs,"MP");
     const newLitterId = nextSeqId(litters,"L");
-    // New pair: same male + split-off female, status=pregnant
+    // New pair: same male + split-off female; keep original harem setup date
     const newPair = {
       id:newPairId, type:"pair", strain:haremPair.strain,
       maleCageId:haremPair.maleCageId, femaleCageIds:[newCage.id],
-      setupDate:today, status:"pregnant", lastStatusUpdate:today,
+      setupDate:haremPair.setupDate, status:"pregnant", lastStatusUpdate:today,
       litterIds:[newLitterId],
     };
     // New gestating litter
@@ -1412,17 +1490,30 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
       numPups:null, numMales:null, numFemales:null,
       status:"gestating", offspringCageIds:[], notes:"Auto-created from harem split",
     };
-    // Update original harem pair: keep original female cage(s), reset to waiting
+    // How many females remain in the original harem after the split?
+    const remainingFemales = haremPair.femaleCageIds.reduce((sum, cid) => {
+      const c = cages.find(cage=>cage.id===cid);
+      if(!c) return sum;
+      const count = cid===srcId ? c.mouseCount - newCage.mouseCount : c.mouseCount;
+      return sum + Math.max(0, count);
+    }, 0);
+    const downgrade = remainingFemales <= 1;
+    const haremNote = downgrade
+      ? `Previously a harem; converted to pair on ${today}${haremPair.notes?` · ${haremPair.notes}`:""}`
+      : haremPair.notes;
+    // Update original harem pair; downgrade type if only 1 female remains
     setMatingPairs(ps=>ps.map(p=>
       p.id===haremPair.id
-        ? {...p, status:"waiting", lastStatusUpdate:today}
+        ? {...p, status:"waiting", lastStatusUpdate:today,
+            type:downgrade?"pair":p.type,
+            notes:downgrade?haremNote:p.notes}
         : p
     ).concat([newPair]));
     setLitters(ls=>[...ls, newLitter]);
-    // Mark new female cage as mating
-    setCages(cs=>cs.map(c=>c.id===newCage.id?{...c,status:"mating"}:c));
+    // Mark new female cage as pregnant (aligned with new pair status)
+    setCages(cs=>cs.map(c=>c.id===newCage.id?{...c,status:"pregnant"}:c));
     addLog("pair_created",
-      `Harem split: new pregnant pair ${newPairId} (${newCage.id} + ${haremPair.maleCageId}) from harem ${haremPair.id}`,
+      `Harem split: new pregnant pair ${newPairId} (${newCage.id} + ${haremPair.maleCageId}) from harem ${haremPair.id}${downgrade?"; harem downgraded to pair":""}`,
       [newCage.id, haremPair.maleCageId]);
   };
 
@@ -1469,6 +1560,7 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
     const motherHistory = {};
     const fatherProven  = new Set();
     litters.forEach(l => {
+      if(l.deleted) return;
       if(l.motherCageId) {
         if(!motherHistory[l.motherCageId]) motherHistory[l.motherCageId] = [];
         motherHistory[l.motherCageId].push({
@@ -1506,7 +1598,8 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
   };
 
   const renderRow = c => {
-    const age=weeksOld(c.dob), ageOut=age>=35, inW=c.strain==="AB"&&age>=4&&age<=10;
+    const ageRef = (c.status==="euthanized"||c.status==="retired")&&c.deactivationDate ? parseDate(c.deactivationDate) : TODAY;
+    const age=Math.floor((ageRef-parseDate(c.dob))/6048e5), ageOut=age>=35, inW=c.strain==="AB"&&age>=4&&age<=10;
     const isRetiredOrEuth = c.status==="euthanized"||c.status==="retired";
     return (
       <tr key={c.id} style={{background:selected.has(c.id)?C.accent+"12":ageOut?C.danger+"08":"transparent"}}>
@@ -1514,22 +1607,22 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
           <input type="checkbox" checked={selected.has(c.id)} onChange={()=>toggleSel(c.id)}
             style={{cursor:"pointer",accentColor:C.accent}}/>
         </Td>
-        <Td><span style={{fontFamily:"monospace",fontWeight:700,color:C.txt}}>{c.id}</span></Td>
-        <Td><span style={{fontFamily:"monospace",fontSize:12,color:c.dlarId?C.txt:C.muted}}>{c.dlarId||"—"}</span></Td>
-        <Td><StrainBadge strain={c.strain}/></Td>
-        <Td><span style={{color:c.sex==="M"?C.accent:C.pink,fontWeight:600}}>{c.sex==="M"?"♂ M":"♀ F"}</span></Td>
+        <Td style={{textAlign:"center"}}><span style={{fontFamily:"monospace",fontWeight:700,color:c.dlarId?C.txt:C.muted}}>{c.dlarId||"—"}</span></Td>
+        <Td style={{textAlign:"center"}}><span style={{fontFamily:"monospace",fontSize:12,color:C.muted}}>{c.id}</span></Td>
+        <Td style={{textAlign:"center"}}><StrainBadge strain={c.strain}/></Td>
+        <Td style={{textAlign:"center"}}><span style={{color:c.sex==="M"?C.accent:C.pink,fontWeight:600}}>{c.sex==="M"?"♂ M":"♀ F"}</span></Td>
         <Td style={{textAlign:"center"}}>{c.mouseCount}</Td>
-        <Td style={{fontFamily:"monospace",fontSize:12}}>{c.dob}</Td>
+        <Td style={{textAlign:"center",fontFamily:"monospace",fontSize:12}}>{c.dob}</Td>
         <Td><span style={{color:ageOut?C.danger:inW?STRAIN_META.AB.color:C.txt,fontWeight:ageOut||inW?700:400}}>{age}wk{ageOut?" ⚠":""}{inW?" 🔬":""}</span></Td>
-        <Td><StatusBadge status={c.status}/></Td>
-        <Td>
+        <Td style={{textAlign:"center"}}><StatusBadge status={c.status}/></Td>
+        <Td style={{textAlign:"center"}}>
           {c.sex==="M"
             ?<Badge label={c.hasBreed?"Proven":"Virgin"} color={c.hasBreed?C.success:C.muted}/>
             :<LitterCountCell litterHistory={c.litterHistory||[]}/>}
         </Td>
-        <Td><span style={{fontFamily:"monospace",fontSize:11,color:C.muted}}>{c.parentLitterId||"—"}</span></Td>
-        <Td><span style={{fontFamily:"monospace",fontSize:11,color:c.experimentId?STRAIN_META.AB.color:C.muted}}>{c.experimentId||"—"}</span></Td>
-        <Td style={{maxWidth:140,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:12,color:C.muted}}>{c.notes||"—"}</Td>
+        <Td style={{textAlign:"center"}}><span style={{fontFamily:"monospace",fontSize:11,color:C.muted}}>{c.parentLitterId||"—"}</span></Td>
+        <Td style={{textAlign:"center"}}><span style={{fontFamily:"monospace",fontSize:11,color:c.experimentId?STRAIN_META.AB.color:C.muted}}>{c.experimentId||"—"}</span></Td>
+        <Td style={{maxWidth:140}}><NotesCell notes={c.notes||""} isCarrier={activeABMothers.has(c.id)}/></Td>
         <Td>
           {(()=>{
             const items=[];
@@ -1549,6 +1642,15 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
     );
   };
 
+  const CageColGroup = () => (
+    <colgroup>
+      <col style={{width:"3%"}}/><col style={{width:"7%"}}/><col style={{width:"7%"}}/>
+      <col style={{width:"11%"}}/><col style={{width:"6%"}}/><col style={{width:"5%"}}/>
+      <col style={{width:"8%"}}/><col style={{width:"6%"}}/><col style={{width:"8%"}}/>
+      <col style={{width:"9%"}}/><col style={{width:"5%"}}/><col style={{width:"5%"}}/>
+      <col style={{width:"10%"}}/><col style={{width:"10%"}}/>
+    </colgroup>
+  );
   const CageTableHead = ({cageIds=[]}) => {
     const allSel = cageIds.length>0 && cageIds.every(id=>selected.has(id));
     const someSel = !allSel && cageIds.some(id=>selected.has(id));
@@ -1559,9 +1661,9 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
             onChange={()=>toggleGrpSel(cageIds)}
             style={{cursor:"pointer",accentColor:C.accent}}/>
         </Th>
-        <Th>Colony ID</Th><Th>DLAR ID</Th><Th>Strain</Th><Th>Sex</Th><Th>Count</Th>
+        <Th>DLAR ID</Th><Th>Colony ID</Th><Th>Strain</Th><Th>Sex</Th><Th>Count</Th>
         <Th>DOB</Th><Th>Age</Th><Th>Status</Th><Th>Bred</Th>
-        <Th>Parent Litter</Th><Th>Exp.</Th><Th>Notes</Th><Th>Actions</Th>
+        <Th style={{whiteSpace:"normal",lineHeight:1.2}}>Parent<br/>Litter</Th><Th>Exp.</Th><Th>Notes</Th><Th>Actions</Th>
       </tr></thead>
     );
   };
@@ -1663,7 +1765,8 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
               </button>
               {open&&(
                 <div style={{border:`1px solid ${meta.col}30`,borderTop:"none",borderRadius:"0 0 8px 8px",overflowX:"auto",background:C.surf}}>
-                  <table style={{width:"100%",borderCollapse:"collapse"}}>
+                  <table style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed"}}>
+                    <CageColGroup/>
                     <CageTableHead cageIds={grp.map(c=>c.id)}/>
                     <tbody>{grp.map(c=>renderRow(c))}</tbody>
                   </table>
@@ -1684,17 +1787,18 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
             ?<div style={{padding:30,textAlign:"center",color:C.muted}}>No deleted cages.</div>
             :<table style={{width:"100%",borderCollapse:"collapse"}}>
               <thead><tr>
-                <Th>Colony ID</Th><Th>DLAR ID</Th><Th>Strain</Th><Th>Sex</Th><Th>Count</Th>
+                <Th>DLAR ID</Th><Th>Colony ID</Th><Th>Strain</Th><Th>Sex</Th><Th>Count</Th>
                 <Th>DOB</Th><Th>Age</Th><Th>Status</Th><Th>Bred</Th>
                 <Th>Parent Litter</Th><Th>Deleted On</Th><Th>Reason</Th><Th>Actions</Th>
               </tr></thead>
               <tbody>
                 {deletedCages.map(c=>{
-                  const age=weeksOld(c.dob);
+                  const ageRef2=(c.status==="euthanized"||c.status==="retired")&&c.deactivationDate?parseDate(c.deactivationDate):TODAY;
+                  const age=Math.floor((ageRef2-parseDate(c.dob))/6048e5);
                   return (
                     <tr key={c.id} style={{opacity:.72}}>
-                      <Td><span style={{fontFamily:"monospace",fontWeight:700,color:C.muted}}>{c.id}</span></Td>
-                      <Td><span style={{fontFamily:"monospace",fontSize:12,color:C.muted}}>{c.dlarId||"—"}</span></Td>
+                      <Td><span style={{fontFamily:"monospace",fontWeight:700,color:C.muted}}>{c.dlarId||"—"}</span></Td>
+                      <Td><span style={{fontFamily:"monospace",fontSize:12,color:C.muted}}>{c.id}</span></Td>
                       <Td><StrainBadge strain={c.strain}/></Td>
                       <Td><span style={{color:c.sex==="M"?C.accent:C.pink,fontWeight:600}}>{c.sex==="M"?"♂ M":"♀ F"}</span></Td>
                       <Td style={{textAlign:"center"}}>{c.mouseCount}</Td>
@@ -1832,7 +1936,7 @@ function Dashboard({cages, litters, matingPairs, settings}) {
     .reduce((s,c)=>s+c.mouseCount,0);
 
   const alerts = [];
-  litters.filter(l=>l.weanDate).forEach(l=>{
+  litters.filter(l=>l.weanDate&&!l.deleted).forEach(l=>{
     const d=daysUntil(l.weanDate);
     if(d!==null&&d>=0&&d<=settings.weanAlertDays)
       alerts.push({type:"warn",msg:`Litter ${l.id} (${STRAIN_META[l.strain]?.label}) weans ${fmt(l.weanDate)} — ${d}d`,tag:"Weaning",days:d});
@@ -1845,10 +1949,10 @@ function Dashboard({cages, litters, matingPairs, settings}) {
       alerts.push({type:"warn",msg:`Cage ${c.id} is ${w}wk — approaching retirement`,tag:"Soon"});
   });
   ["A","B"].forEach(s=>{
-    const sm=cages.filter(c=>c.strain===s&&c.sex==="M"&&c.status==="active").length;
-    const sf=cages.filter(c=>c.strain===s&&c.sex==="F"&&c.status==="active").length;
-    if(sm<settings.minMales)   alerts.push({type:"danger",msg:`${STRAIN_META[s].label}: ${sm} active male cage(s) — below minimum ${settings.minMales}`,tag:"Low Colony"});
-    if(sf<settings.minFemales) alerts.push({type:"danger",msg:`${STRAIN_META[s].label}: ${sf} active female cage(s) — below minimum ${settings.minFemales}`,tag:"Low Colony"});
+    const sm=cages.filter(c=>c.strain===s&&c.sex==="M"&&isActive(c)&&!c.isDeleted).length;
+    const sf=cages.filter(c=>c.strain===s&&c.sex==="F"&&isActive(c)&&!c.isDeleted).length;
+    if(sm<settings.minMales)   alerts.push({type:"danger",msg:`${STRAIN_META[s].label}: ${sm} male cage(s) — below minimum ${settings.minMales}`,tag:"Low Colony"});
+    if(sf<settings.minFemales) alerts.push({type:"danger",msg:`${STRAIN_META[s].label}: ${sf} female cage(s) — below minimum ${settings.minFemales}`,tag:"Low Colony"});
   });
 
   const statCard = (icon,label,val,sub,color=C.accent) => (
@@ -1870,7 +1974,7 @@ function Dashboard({cages, litters, matingPairs, settings}) {
         {statCard(<Activity size={22}/>,"Total Mice",totalMice,`${activeCages} cages`)}
         {statCard(<DollarSign size={22}/>,"Est. Monthly",`$${activeCages*30}`,`$${activeCages}/day`,C.warn)}
         {statCard(<FlaskConical size={22}/>,"AB In Window",abInW,"4–10 wks",STRAIN_META.AB.color)}
-        {statCard(<Baby size={22}/>,"Active Litters",litters.filter(l=>l.status!=="weaned").length,"gestating + born",C.pink)}
+        {statCard(<Baby size={22}/>,"Active Litters",litters.filter(l=>l.status!=="weaned"&&!l.deleted).length,"gestating + born",C.pink)}
       </div>
 
       {alerts.length>0 && (
@@ -1917,7 +2021,7 @@ function Dashboard({cages, litters, matingPairs, settings}) {
         <Card>
           <div style={{fontSize:13,fontWeight:700,color:C.txt,marginBottom:14}}>Upcoming Events</div>
           <div style={{display:"flex",flexDirection:"column",gap:8}}>
-            {litters.filter(l=>l.status!=="weaned")
+            {litters.filter(l=>l.status!=="weaned"&&!l.deleted)
               .sort((a,b)=>new Date(a.status==="born"?a.weanDate:a.expectedBirthDate)-new Date(b.status==="born"?b.weanDate:b.expectedBirthDate))
               .map(l=>{
                 const d=l.status==="born"?daysUntil(l.weanDate):daysUntil(l.expectedBirthDate);
@@ -1935,7 +2039,7 @@ function Dashboard({cages, litters, matingPairs, settings}) {
                   </div>
                 );
               })}
-            {litters.filter(l=>l.status!=="weaned").length===0 && (
+            {litters.filter(l=>l.status!=="weaned"&&!l.deleted).length===0 && (
               <div style={{color:C.muted,fontSize:13}}>No upcoming events.</div>
             )}
           </div>
@@ -1979,6 +2083,26 @@ function Breeding({cages, litters, matingPairs, setLitters, setMatingPairs, setC
   const updPairStatus = (id,status) => {
     const old = matingPairs.find(p=>p.id===id);
     setMatingPairs(ps=>ps.map(p=>p.id===id?{...p,status,lastStatusUpdate:liveDate()}:p));
+    if(old){
+      if(status==="pregnant"){
+        setCages(cs=>cs.map(c=>{
+          if(c.id===old.maleCageId&&c.status==="mating") return {...c,status:"active"};
+          if(old.femaleCageIds.includes(c.id)&&c.status==="mating") return {...c,status:"pregnant"};
+          return c;
+        }));
+      } else if(status==="birthed"){
+        setCages(cs=>cs.map(c=>{
+          if(c.id===old.maleCageId&&c.status==="mating") return {...c,status:"active"};
+          if(old.femaleCageIds.includes(c.id)&&(c.status==="pregnant"||c.status==="mating")) return {...c,status:"weaning"};
+          return c;
+        }));
+      } else if(status==="retired"){
+        setCages(cs=>cs.map(c=>{
+          if(old.femaleCageIds.includes(c.id)&&c.status==="weaning") return {...c,status:"active"};
+          return c;
+        }));
+      }
+    }
     addLog("pair_updated",`Pair ${id} status: "${old?.status??'—'}" → "${status}"`);
   };
 
@@ -1989,7 +2113,7 @@ function Breeding({cages, litters, matingPairs, setLitters, setMatingPairs, setC
 
   const savePair = updated => {
     const old = matingPairs.find(p=>p.id===updated.id);
-    const PAIR_LABELS = {type:"Type",strain:"Strain",maleCageId:"Male Cage",femaleCageIds:"Female Cage(s)",setupDate:"Setup Date",status:"Status"};
+    const PAIR_LABELS = {type:"Type",strain:"Strain",maleCageId:"Male Cage",femaleCageIds:"Female Cage(s)",setupDate:"Setup Date",status:"Status",notes:"Notes"};
     const fmtP = (k,v) => {
       if(v==null||v==="") return "—";
       if(k==="strain") return STRAIN_META[v]?.label??v;
@@ -2022,8 +2146,15 @@ function Breeding({cages, litters, matingPairs, setLitters, setMatingPairs, setC
     if(updated.status==="born"){
       setMatingPairs(ps=>ps.map(p=>p.litterIds?.includes(updated.id)?{...p,status:"birthed",lastStatusUpdate:liveDate()}:p));
       const pair = matingPairs.find(p=>p.litterIds?.includes(updated.id));
-      if(pair) setCages(cs=>cs.map(c=>pair.femaleCageIds.includes(c.id)?{...c,hasBreed:true,
-        litterHistory:[...c.litterHistory,{litterId:updated.id,birthDate:updated.birthDate,numPups:updated.numPups}]}:c));
+      if(pair) setCages(cs=>cs.map(c=>{
+        if(pair.femaleCageIds.includes(c.id)) return {
+          ...c,hasBreed:true,
+          litterHistory:[...c.litterHistory,{litterId:updated.id,birthDate:updated.birthDate,numPups:updated.numPups}],
+          status:(c.status==="pregnant"||c.status==="mating")?"weaning":c.status,
+        };
+        if(c.id===pair.maleCageId&&c.status==="mating") return {...c,status:"active"};
+        return c;
+      }));
     }
     addLog("litter_updated",
       changed.length?`Updated litter ${updated.id} — ${changed.join(" | ")}`:`Updated litter ${updated.id} (no changes)`,
@@ -2098,7 +2229,10 @@ function Breeding({cages, litters, matingPairs, setLitters, setMatingPairs, setC
                                   const cageIdSub = c => c?.dlarId ? <span style={{fontSize:10,color:C.muted,marginLeft:4}}>({c.id})</span> : null;
                                   return (
                                     <tr key={p.id}>
-                                      <Td><span style={{fontFamily:"monospace",fontWeight:700}}>{p.id}</span></Td>
+                                      <Td>
+                                        <span style={{fontFamily:"monospace",fontWeight:700}}>{p.id}</span>
+                                        {p.notes&&<div style={{fontSize:11,color:C.muted,marginTop:2,fontStyle:"italic"}}>{p.notes}</div>}
+                                      </Td>
                                       <Td><Badge label={p.type==="harem"?"Harem":"Pair"} color={p.type==="harem"?C.warn:C.muted}/></Td>
                                       <Td>
                                         <span style={{fontFamily:"monospace",color:C.accent}}>{cageId(m)}</span>
@@ -2435,8 +2569,8 @@ function Planner({cages, matingPairs}) {
       const WK_P2    = 15.5;  // parent wean(7.5wk) + fertility(8wk)
       const P2_MAX_AGE = 35 - WK_P2; // 19.5wk — still fertile when Phase 2 starts
 
-      const addW = (base, wks) => { const d=new Date(base); d.setDate(d.getDate()+Math.round(wks*7)); return d.toISOString().split("T")[0]; };
-      const fD   = s => new Date(s).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+      const addW = (base, wks) => { const r=parseDate(base); r.setDate(r.getDate()+Math.round(wks*7)); return `${r.getFullYear()}-${_p2(r.getMonth()+1)}-${_p2(r.getDate())}`; };
+      const fD   = s => parseDate(s).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
       const cid  = c => c.dlarId||c.id;
       const cage = (c,role) => `${cid(c)} (${role}, ${weeksOld(c.dob)}wk${c.hasBreed?" — proven":""})`;
 
@@ -2798,22 +2932,25 @@ function Costs({cages}) {
 /* ═══════════════════════════ SETTINGS VIEW ════════════════════════ */
 function SettingsPanel({settings, setSettings, litters,
   cages, setCages, matingPairs, setMatingPairs, experiments, setExperiments,
-  auditLog, setAuditLog, archivedLogs, setArchivedLogs, setLitters}) {
+  auditLog, setAuditLog, archivedLogs, setArchivedLogs, setLitters,
+  githubPat, setGithubPat, doGitHubSave, doGitHubLoad, ghStatus, ghMsg, ghLastSynced, markDirty}) {
   const C = useC();
   const [sub,setSub]         = useState("general");
   const [pwInput,setPwInput] = useState("");
   const [unlocked,setUnlocked] = useState(false);
   const [confirmReset,setConfirmReset] = useState(false);
+  const [localPat,setLocalPat] = useState(githubPat||"");
   const fileRef = useRef(null);
 
   const set = k => e => setSettings(s=>({...s,[k]:e.target.type==="checkbox"?e.target.checked:e.target.value}));
-  const upcoming = litters.filter(l=>l.weanDate&&daysUntil(l.weanDate)>=0&&daysUntil(l.weanDate)<=settings.weanAlertDays);
+  const upcoming = litters.filter(l=>l.weanDate&&!l.deleted&&daysUntil(l.weanDate)>=0&&daysUntil(l.weanDate)<=settings.weanAlertDays);
 
   const handleBackup = () => doBackupExport(cages, litters, matingPairs, experiments, auditLog, archivedLogs, settings);
   const handleImport = e => {
     const file = e.target.files[0];
     if(!file) return;
     doImport(file, {setCages,setLitters,setMatingPairs,setExperiments,setSettings,setAuditLog,setArchivedLogs});
+    markDirty?.();
     e.target.value="";
   };
   const handleHardReset = () => {
@@ -2848,6 +2985,54 @@ function SettingsPanel({settings, setSettings, litters,
                 <span style={{fontSize:13,color:C.txt}}>{l}</span>
               </label>
             ))}
+          </div>
+        </Card>
+        <Card>
+          <div style={{fontWeight:700,fontSize:13,color:C.txt,marginBottom:16,display:"flex",alignItems:"center",gap:8}}>
+            <GitBranch size={14}/>GitHub Sync
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:14}}>
+            <div>
+              <Label>Personal Access Token (PAT)</Label>
+              <Input type="password" value={localPat} onChange={e=>setLocalPat(e.target.value)}
+                style={{width:"100%",fontFamily:"monospace"}} placeholder="ghp_…"/>
+              <div style={{fontSize:11,color:C.muted,marginTop:6,lineHeight:1.5}}>
+                Stored in your browser only. Generate at GitHub → Settings → Developer settings → Personal access tokens (fine-grained) → Contents: Read &amp; Write on the ColonyOS repo.
+              </div>
+            </div>
+            <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+              <button onClick={()=>setGithubPat(localPat.trim())}
+                style={btn({background:C.accent,color:"#fff"})}>Save PAT</button>
+              {githubPat&&<>
+                <button onClick={doGitHubSave} disabled={ghStatus==="saving"||ghStatus==="loading"}
+                  style={btn({background:C.success+"22",color:C.success,border:`1px solid ${C.success}44`,
+                    opacity:ghStatus==="saving"||ghStatus==="loading"?0.6:1})}>
+                  <GitBranch size={13}/>{ghStatus==="saving"?"Saving…":"↑ Save to GitHub"}
+                </button>
+                <button onClick={doGitHubLoad} disabled={ghStatus==="saving"||ghStatus==="loading"}
+                  style={btn({background:C.surf2,color:C.muted,
+                    opacity:ghStatus==="saving"||ghStatus==="loading"?0.6:1})}>
+                  {ghStatus==="loading"?"Loading…":"↓ Load from GitHub"}
+                </button>
+                <button onClick={()=>{setGithubPat("");setLocalPat("");}}
+                  style={btn({background:"none",color:C.danger,border:`1px solid ${C.danger}33`})}>
+                  Remove PAT
+                </button>
+              </>}
+            </div>
+            {ghStatus==="error"&&(
+              <div style={{fontSize:12,color:C.danger,background:C.danger+"15",border:`1px solid ${C.danger}33`,padding:"8px 12px",borderRadius:8}}>
+                ⚠ {ghMsg||"GitHub sync failed. Check your PAT and network connection."}
+              </div>
+            )}
+            {ghStatus==="synced"&&ghLastSynced&&(
+              <div style={{fontSize:11,color:C.success}}>● Last synced: {new Date(ghLastSynced).toLocaleString()}</div>
+            )}
+            {!githubPat&&(
+              <div style={{fontSize:12,color:C.muted,background:C.surf2,padding:"10px 14px",borderRadius:8,lineHeight:1.5}}>
+                ℹ️ No PAT configured. Viewers load data from the public GitHub raw URL — no account needed. Only the editor (you) needs a PAT to save.
+              </div>
+            )}
           </div>
         </Card>
         <Card>
@@ -3146,26 +3331,52 @@ export default function App() {
   const [settings,setSettings]         = useState(INIT_SETTINGS);
   const [loaded,setLoaded]             = useState(false);
   const [storageOk,setStorageOk]       = useState(false);
+  const [githubPat,setGithubPatState]  = useState(getStoredPat);
+  const [ghStatus,setGhStatus]         = useState(null); // null|"loading"|"saving"|"synced"|"error"
+  const [ghMsg,setGhMsg]               = useState("");
+  const [ghLastSynced,setGhLastSynced] = useState(null);
+  const [ghDirty,setGhDirty]           = useState(getStoredDirty);
+  const ghDirtyRef = useRef(getStoredDirty());
   const C = darkMode ? DARK_C : LIGHT_C;
+
+  const setGithubPat = useCallback(p => {
+    setGithubPatState(p);
+    if(p) storePatLocal(p); else clearStoredPat();
+  },[]);
   const _now = new Date();
   const liveToday = `${_now.getFullYear()}-${_p2(_now.getMonth()+1)}-${_p2(_now.getDate())}`;
 
   /* ── Load from storage on mount ── */
   useEffect(()=>{
+    const applyData = d => {
+      if(d.cages)        setCages(d.cages);
+      if(d.litters)      setLitters(d.litters);
+      if(d.pairs)        setMatingPairs(d.pairs);
+      if(d.experiments)  setExperiments(d.experiments);
+      if(d.auditLog)     setAuditLog(d.auditLog);
+      if(d.archivedLogs) setArchivedLogs(d.archivedLogs);
+      if(d.settings)     setSettings(d.settings);
+    };
+    // 1. Load localStorage immediately
+    let localSavedAt = null;
     try {
       const saved = loadState();
-      if(saved){
-        if(saved.cages)       setCages(saved.cages);
-        if(saved.litters)     setLitters(saved.litters);
-        if(saved.pairs)       setMatingPairs(saved.pairs);
-        if(saved.experiments) setExperiments(saved.experiments);
-        if(saved.auditLog)      setAuditLog(saved.auditLog);
-        if(saved.archivedLogs)  setArchivedLogs(saved.archivedLogs);
-        if(saved.settings)      setSettings(saved.settings);
-        setStorageOk(true);
-      }
+      if(saved){ applyData(saved); localSavedAt = saved.savedAt||null; setStorageOk(true); }
     } catch {}
     setLoaded(true);
+    // 2. Always load from GitHub (read is public, no PAT needed)
+    // Viewers (no PAT): always apply GitHub — their local cache is never authoritative
+    // Editors (PAT):    apply if dirty (unpushed changes) or GitHub is newer
+    const pat = getStoredPat();
+    const localDirty = getStoredDirty();
+    if(pat) setGhStatus("loading");
+    ghLoad().then(d=>{
+      const ghTime  = d.savedAt ? new Date(d.savedAt).getTime() : 0;
+      const locTime = localSavedAt ? new Date(localSavedAt).getTime() : 0;
+      const shouldApply = !pat || localDirty || ghTime >= locTime;
+      if(shouldApply){ applyData(d); }
+      if(pat){ setGhStatus("synced"); setGhLastSynced(d.savedAt||null); setGhDirty(false); }
+    }).catch(()=>{ if(pat) setGhStatus(null); });
   },[]);
 
   /* ── Persist on every state change after initial load ── */
@@ -3177,13 +3388,52 @@ export default function App() {
     } catch {}
   },[loaded,cages,litters,matingPairs,experiments,auditLog,archivedLogs,settings]);
 
+  /* ── Keep ghDirtyRef current and persist to localStorage ── */
+  useEffect(()=>{ ghDirtyRef.current = ghDirty; setStoredDirty(ghDirty); },[ghDirty]);
+
+  /* ── Warn before tab close if there are unsaved GitHub changes ── */
+  useEffect(()=>{
+    if(!githubPat) return;
+    const handler = e => {
+      if(ghDirtyRef.current){ e.preventDefault(); e.returnValue=''; }
+    };
+    window.addEventListener('beforeunload', handler);
+    return ()=>window.removeEventListener('beforeunload', handler);
+  },[githubPat]);
+
   /* ── Audit log helper ── */
   const addLog = useCallback((type, description, cageIds=[])=>{
     setAuditLog(log=>[
       {id:uid("LOG"),timestamp:new Date().toISOString(),type,description,cageIds},
       ...log,
     ].slice(0,500));
+    setGhDirty(true);
   },[]);
+
+  const doGitHubSave = useCallback(async()=>{
+    if(!githubPat) return;
+    setGhStatus("saving"); setGhMsg("");
+    try {
+      const payload = {cages,litters,pairs:matingPairs,experiments,auditLog,archivedLogs,settings,savedAt:new Date().toISOString()};
+      await ghSave(payload, githubPat);
+      setGhStatus("synced"); setGhLastSynced(new Date().toISOString()); setGhDirty(false);
+    } catch(e){ setGhStatus("error"); setGhMsg(e.message); }
+  },[githubPat,cages,litters,matingPairs,experiments,auditLog,archivedLogs,settings]);
+
+  const doGitHubLoad = useCallback(async()=>{
+    setGhStatus("loading"); setGhMsg("");
+    try {
+      const d = await ghLoad();
+      if(d.cages)        setCages(d.cages);
+      if(d.litters)      setLitters(d.litters);
+      if(d.pairs)        setMatingPairs(d.pairs);
+      if(d.experiments)  setExperiments(d.experiments);
+      if(d.auditLog)     setAuditLog(d.auditLog);
+      if(d.archivedLogs) setArchivedLogs(d.archivedLogs);
+      if(d.settings)     setSettings(d.settings);
+      setGhStatus("synced"); setGhLastSynced(d.savedAt||new Date().toISOString()); setGhDirty(false);
+    } catch(e){ setGhStatus("error"); setGhMsg(e.message); }
+  },[setCages,setLitters,setMatingPairs,setExperiments,setAuditLog,setArchivedLogs,setSettings]);
 
   const totalMice   = cages.filter(c=>!["euthanized","retired"].includes(c.status)).reduce((s,c)=>s+c.mouseCount,0);
   const activeCages = cages.filter(c=>!["euthanized","retired"].includes(c.status)).length;
@@ -3218,10 +3468,15 @@ export default function App() {
           <div style={{display:"flex",alignItems:"center",gap:8}}>
             <MouseIcon size={20} color={C.txt}/>
             <span style={{fontWeight:800,fontSize:14,color:C.txt,letterSpacing:-.5}}>ColonyOS</span>
-            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v2.0 local</span>
-            {loaded && (
+            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.0.1</span>
+            {loaded && !githubPat && (
               <span style={{fontSize:10,color:storageOk?C.success:C.muted,marginLeft:2}}>
                 {storageOk?"● Saved":"● Local only"}
+              </span>
+            )}
+            {loaded && githubPat && (
+              <span style={{fontSize:10,marginLeft:2,color:ghDirty?C.warn:ghStatus==="synced"?C.success:ghStatus==="error"?C.danger:ghStatus==="loading"||ghStatus==="saving"?C.warn:C.muted}}>
+                {ghStatus==="saving"?"● Saving…":ghStatus==="loading"?"● Loading…":ghStatus==="error"?"● Sync error":ghDirty?"● Unsaved changes":"● GitHub synced"}
               </span>
             )}
           </div>
@@ -3246,6 +3501,14 @@ export default function App() {
           </nav>
           <div style={{display:"flex",alignItems:"center",gap:10}}>
             <span style={{fontSize:11,color:C.muted,fontFamily:"monospace"}}>{totalMice}m · {activeCages}c · ${activeCages}/d</span>
+            {githubPat&&(
+              <button onClick={doGitHubSave} disabled={ghStatus==="saving"||ghStatus==="loading"}
+                style={btn({background:ghDirty?C.warn+"22":C.accent+"22",color:ghStatus==="saving"?C.warn:ghDirty?C.warn:ghStatus==="synced"?C.success:C.accent,
+                  border:`1px solid ${ghDirty?C.warn:ghStatus==="synced"?C.success:C.accent}44`,padding:"5px 12px",fontSize:12,
+                  opacity:ghStatus==="saving"||ghStatus==="loading"?0.6:1})}>
+                <GitBranch size={13}/>{ghStatus==="saving"?"Saving…":ghDirty?"↑ Push to GitHub":ghStatus==="synced"?"✓ Saved":"Save to GitHub"}
+              </button>
+            )}
             <button onClick={()=>doBackupExport(cages,litters,matingPairs,experiments,auditLog,archivedLogs,settings)}
               style={btn({background:C.success+"22",color:C.success,border:`1px solid ${C.success}44`,padding:"5px 12px",fontSize:12})}>
               <Download size={13}/>Export Excel
@@ -3281,7 +3544,11 @@ export default function App() {
             cages={cages} setCages={setCages} matingPairs={matingPairs} setMatingPairs={setMatingPairs}
             experiments={experiments} setExperiments={setExperiments}
             auditLog={auditLog} setAuditLog={setAuditLog}
-            archivedLogs={archivedLogs} setArchivedLogs={setArchivedLogs}/>}
+            archivedLogs={archivedLogs} setArchivedLogs={setArchivedLogs}
+            githubPat={githubPat} setGithubPat={setGithubPat}
+            doGitHubSave={doGitHubSave} doGitHubLoad={doGitHubLoad}
+            ghStatus={ghStatus} ghMsg={ghMsg} ghLastSynced={ghLastSynced}
+            markDirty={()=>setGhDirty(true)}/>}
       </div>
     </div>
     </ThemeCtx.Provider>
