@@ -1,6 +1,6 @@
 # ColonyOS — Technical Manual
 
-**Version:** 3.1.2  
+**Version:** 3.2.0  
 **Last updated:** 30 November 2026  
 **Audience:** Lab manager / colony editor  
 **App URL:** https://shreythaker.github.io/ColonyOS/
@@ -27,6 +27,7 @@
 14. [Excel Import / Export](#14-excel-import--export)
 15. [Phones & Accessibility](#15-phones--accessibility)
 16. [What Changed in 3.1.0](#16-what-changed-in-310)
+17. [What Changed in 3.2.0](#17-what-changed-in-320)
 
 ---
 
@@ -150,6 +151,20 @@ The **Retire** action sets a cage to `euthanized` and sets mouse count to 0. Thi
 
 ### Deleting a Cage
 Soft-delete: the cage is hidden from all views but retained in data for audit purposes. A deletion reason is required. Deleted cages can be restored from the **Deleted Cages** sub-table.
+
+Deletion is for **correcting a record that should not exist** — a mistyped entry, a
+duplicate. It is not how you record that animals are gone; use **Retire/Euthanize** for
+that, which preserves the cage in colony history and in cost totals for the period it
+was occupied.
+
+As of 3.2.0 a deleted cage contributes **nothing** anywhere: not to mouse or cage counts,
+not to housing costs, not to alerts, not to Planner breeding stock, and it no longer
+appears in any picker (mating pair, litter parents, experiment enrolment, lineage). It
+remains only in the Deleted Cages sub-table, the audit log, and Excel/GitHub backups.
+
+> Because deleted cages are excluded from cost history as well as current cost, deleting
+> a cage that genuinely housed animals will retroactively lower past months in the Costs
+> tab. Retire such a cage instead of deleting it.
 
 ### Batch Actions
 Select multiple cages using the checkboxes (or **Select All**). Available batch actions: Retire all selected, Unretire all selected, Delete all selected.
@@ -444,8 +459,18 @@ The dialog shows both sides so the choice is informed rather than a guess:
 | **This device** | the timestamp your session loaded from |
 | **On GitHub** | the timestamp of the newer data someone else pushed |
 
-Underneath is a record-count comparison (cages, litters, mating pairs, experiments,
-audit entries) with any differing count highlighted in amber. Three choices:
+Underneath is a record-count comparison with any differing count highlighted in amber.
+Cages are broken out by state, because a single cage total mixes living, euthanized and
+deleted records and so can differ between two sides by a number that tells you nothing:
+
+| Row | Counts |
+|---|---|
+| Cages — active | Living cages: active, mating, pregnant, weaning |
+| Cages — euthanized/retired | Cages whose animals are gone, kept for history |
+| Cages — deleted | Records removed as data-entry corrections |
+| Litters / Mating pairs / Experiments / Audit log | Raw record counts |
+
+Three choices:
 
 | Choice | Effect |
 |---|---|
@@ -595,3 +620,32 @@ devices could still overwrite each other silently during that window.
 
 **Test conflict detection on 3.1.2 or later.** Earlier versions will not produce a
 conflict dialog at all.
+
+---
+
+## 17. What Changed in 3.2.0
+
+Soft-deleted cages were still being counted as living ones. Deleting a cage sets a
+deleted flag but leaves its status alone, and 29 separate places in the app filtered on
+status without also checking that flag.
+
+With two deleted cages present, the app reported:
+
+| Figure | Showed | Correct |
+|---|---|---|
+| Total Mice | 46 | 44 |
+| Cages | 23 | 21 |
+| Housing cost | $23/day | $21/day |
+| Strain-A breeding males (Planner) | 6 | 4 |
+
+The cost error would have compounded: deletion sets no deactivation date, so the
+cage-day calculation treated a deleted cage as still occupied and would have kept
+charging for it indefinitely. Deleted cages also still appeared in the mating-pair,
+litter-parent, experiment-enrolment and lineage pickers.
+
+All of it is now excluded at a single point, so a future filter cannot miss the check.
+Backups still contain deleted records, and the Colony tab still lists them under
+**Deleted Cages** — see [Deleting a Cage](#deleting-a-cage).
+
+The conflict dialog now breaks cages into active, euthanized/retired and deleted rather
+than showing one combined total.
