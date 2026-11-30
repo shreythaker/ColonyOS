@@ -207,8 +207,19 @@ const ghFetchMeta = async pat => {
   if(r.status===404) return {sha:null, data:null};       // first-ever push
   if(!r.ok){ const e=await r.json().catch(()=>({})); throw new Error(e.message||`HTTP ${r.status}`); }
   const j = await r.json();
-  let data = null;
-  try { data = JSON.parse(decodeURIComponent(escape(atob((j.content||"").replace(/s/g,""))))); } catch {}
+  if(!j.content) return {sha:j.sha||null, data:null};    // file exists but is empty
+  // GitHub wraps base64 at 60 chars, so the whitespace must come out before atob.
+  // This regex must be \s (whitespace). It was once /s/ (the letter s), which mangled
+  // the base64, threw inside atob, and — because the failure was swallowed by an empty
+  // catch — surfaced as "no data on GitHub" while silently disabling conflict
+  // detection. Never swallow a decode failure here: a corrupt read must not be
+  // indistinguishable from an absent file.
+  let data;
+  try {
+    data = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,"")))));
+  } catch(err) {
+    throw new Error(`Could not decode colony.json from GitHub (${err.message}). The file may be corrupt.`);
+  }
   return {sha:j.sha||null, data};
 };
 
@@ -3747,7 +3758,7 @@ export default function App() {
           <div style={{display:"flex",alignItems:"center",gap:8}}>
             <MouseIcon size={20} color={C.txt}/>
             <span style={{fontWeight:800,fontSize:14,color:C.txt,letterSpacing:-.5}}>ColonyOS</span>
-            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.1.1</span>
+            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.1.2</span>
             {loaded && !githubPat && (
               <span role="status" aria-live="polite" style={{fontSize:10,color:storageOk?C.success:C.muted,marginLeft:2}}>
                 {storageOk?"● Saved":"● Local only"}
