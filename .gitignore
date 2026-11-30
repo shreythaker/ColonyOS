@@ -2,3 +2,9 @@ colonyos/node_modules
 colonyos/dist
 Backups/
 Excel Backups/
+
+# Never commit credentials — this repo is public
+*Personal Access Token*
+*.pat
+.env
+.env.*
