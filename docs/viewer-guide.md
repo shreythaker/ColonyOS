@@ -1,11 +1,11 @@
 # ColonyOS — Viewer Guide
 
 **App URL:** https://shreythaker.github.io/ColonyOS/
-**App version:** 3.2.0 · **Guide updated:** 30 November 2026
+**App version:** 3.3.0 · **Guide updated:** 1 December 2026
 
 This guide is for lab members who want to check on the colony. You don't need an account or password — just open the link and the latest data loads automatically. It works on a phone as well as a computer.
 
-> **Checking the version:** the number next to the ColonyOS name in the top-left corner should read **v3.2.0**. If it shows something older, do a hard refresh (**Ctrl + Shift + R**, or **Cmd + Shift + R** on a Mac).
+> **Checking the version:** the number next to the ColonyOS name in the top-left corner should read **v3.3.0**. If it shows something older, do a hard refresh (**Ctrl + Shift + R**, or **Cmd + Shift + R** on a Mac).
 
 ---
 
@@ -49,8 +49,10 @@ The first thing you see when you open the app. It has four sections:
 ### Summary cards (top row)
 - **Total Mice** — how many mice are currently housed
 - **Est. Monthly** — estimated housing cost this month at $1/cage/day
-- **AB In Window** — how many Apcfl/fl×Cdx2Cre mice are currently in the 4–10 week disease phenotype window
 - **Active Litters** — number of litters currently gestating or born
+
+There were four cards before version 3.3.0. **AB In Window** moved to the Planner page,
+where it sits next to the breeding stock it relates to.
 
 ### Active Alerts
 Color-coded flags that need attention:
@@ -65,6 +67,11 @@ Color-coded flags that need attention:
 
 ### Upcoming Events
 A timeline of the next expected births and weanings, sorted by date. Red dates are within 3 days.
+
+Alerts and events name cages by the **cage card number from the animal facility** — the
+one written on the physical cage — so you can walk straight to it. The short litter code
+(like `L021`) appears in small grey text at the end of each row; quote that if you need
+to ask the colony manager about a specific litter.
 
 ### Colony Overview
 A quick table showing how many male and female cages exist per strain, and how many active crosses are running.
@@ -107,9 +114,12 @@ Shows every cage grouped by status. Click the arrow next to a status group to ex
 
 | Label in app | Full name | Color |
 |---|---|---|
-| Apcfl/fl | Strain A — floxed Apc allele | Blue |
+| Apcfl/+ | Strain A — floxed Apc allele | Blue |
 | Cdx2Cre | Strain B — Cre driver | Orange |
-| Apcfl/fl×Cdx2Cre | Strain AB — disease model | Purple |
+| Apcfl/+;Cdx2Cre | Strain AB — disease model | Purple |
+
+Strain A was written `Apcfl/fl` before version 3.3.0. The correct genotype is
+`Apcfl/+`, so the label changed; the animals and the records did not.
 
 ---
 
@@ -154,11 +164,24 @@ The progress bar shows enrolled mice vs. the target number.
 
 ## Planner
 
-Enter a target number of AB mice and a target date. The Planner calculates:
-- How many mating pairs to set up
-- Which specific cages to pair
-- A week-by-week timeline to reach the target
+Enter how many cross mice an experiment needs and which sex. The Planner works out
+**when** you could have them:
+
+- The earliest date the colony could start the matings, and what is holding it up
+- Which specific cages to pair, and which to put together as a harem
+- A week-by-week timeline through to the end of the 4–10 week study window
 - An estimated housing cost
+
+You do not give it a deadline. Before version 3.3.0 you typed a target date and the app
+told you whether it was achievable; now it calculates the date for you.
+
+Dates are shown as ranges (for example *Jan 9 – Jan 16*) because the time from pairing to
+birth is only predictable to within about a week, and every later step inherits that.
+
+The **Parent Strain Stock** table counts individual mice rather than cages, and its
+"Soon" column shows young animals that will be old enough to breed within four weeks —
+which is often the reason a plan recommends waiting a fortnight and setting everything up
+at once.
 
 This is a read-only planning tool — it doesn't make any changes to the colony.
 
@@ -188,7 +211,7 @@ Yes. As of version 3.1.0 the app re-checks the date every minute and whenever yo
 It reflects the last time the colony manager pushed data to the cloud. Day-to-day changes made on their laptop appear here once they push. If something looks out of date for more than a day, ask them to push.
 
 **What does "AB In Window" mean?**  
-AB mice (Apcfl/fl×Cdx2Cre) develop the intestinal phenotype between 4 and 10 weeks of age. "In Window" means those mice are currently in that age range and available for experiments.
+AB mice (Apcfl/+;Cdx2Cre) develop the intestinal phenotype between 4 and 10 weeks of age. "In Window" means those mice are currently in that age range and available for experiments. The figure used to be on the Dashboard; since version 3.3.0 it lives on the Planner page.
 
 **Who do I contact if something looks wrong?**  
-Contact the colony manager. Share the cage ID (Colony ID column) or litter ID so they can locate the record quickly.
+Contact the colony manager. Share the **DLAR ID** (the animal facility cage card number, the first column) or the litter ID so they can locate the record quickly.

@@ -7,7 +7,7 @@ lucide-react icons and the xlsx library.
 
 **Entry point:** `colonyos/src/App.jsx` (single-file app, ~3,600 lines, 45 components)
 **Live app:** https://shreythaker.github.io/ColonyOS/
-**Current version:** v3.1.0 (the version badge is rendered in the header — bump it when deploying)
+**Current version:** v3.3.0 (the version badge is rendered in the header — bump it when deploying)
 
 **In active production use since May 2026.** The data in `data/colony.json` is real colony
 data, not demo data. Treat changes to persistence, sync, or import/export as touching live
@@ -18,14 +18,35 @@ records, and prefer additive changes over rewrites.
 ## Biology & Colony Rules
 
 ### Strains
-- **Strain A** (Apcfl/fl) and **Strain B** (Cdx2Cre) are the two parent strains
+- **Strain A** (Apc^fl/+) and **Strain B** (Cdx2Cre) are the two parent strains
 - **Strain AB** = A × B cross → has the disease phenotype between **4–10 weeks of age**
 - Steady-state parent populations must be maintained at all times
+- The data keys stay `"A"` / `"B"` / `"AB"`; only the display labels carry the genotype.
+  **Never rename the keys** — they are what `data/colony.json` and every Excel backup
+  store.
+- Labels live in `STRAIN_META[*].label` and `StrainName` (which renders the superscript).
+  Compound strain is written `Apcfl/+;Cdx2Cre` — semicolon, standard two-locus
+  nomenclature, and it avoids the unreadable `Apcfl/+/Cdx2Cre`.
+- `STRAIN_CODE` keeps the pre-3.3.0 `Apcfl/fl` spellings as **import-only aliases** so
+  historical Excel backups still load. Do not drop them.
 
 ### Age & Fertility
 - Weaning age: **3 weeks** post-birth
 - Female fertility window: **8–36 weeks** (age out at **35+ weeks**)
 - Males: age out at **35+ weeks** (notify for euthanasia to reduce costs)
+
+### Age of First Mating (drives Planner eligibility)
+- A female that has **never littered** must not be paired for the first time past
+  **15 weeks** (`settings.firstMatingMaxWeeks`). First pregnancies started late carry a
+  higher complication rate and smaller litters.
+- So: **proven female → eligible 8–35wk; virgin female → eligible 8–15wk.**
+- Males have **no** first-mating cap and **no hard upper limit** in the Planner. Past
+  35wk they are flagged as a risk, not excluded — that threshold is a cost/retirement
+  policy, not the end of fertility.
+- **Proven** is `hasBreed || litterHistory.length > 0`, never the flag alone:
+  `hasBreed` is only written when a litter is marked *born*, so females that littered
+  earlier carry a history with the flag unset. Reading both avoids a data migration.
+  `Breeding Refresh` on the Colony tab backfills the flag for both sexes.
 
 ### Breeding Timeline
 - Time to pregnancy after pairing: **1–2 weeks**
@@ -34,7 +55,12 @@ records, and prefer additive changes over rewrites.
 
 ### Mating Setup Rules
 - **Pair:** 1 female + 1 male
-- **Harem:** up to 3 females + 1 male — **requires a proven male** (hasBreed = true)
+- **Harem:** 1 proven male + up to `settings.maxHaremFemales` females (default **2**),
+  hard-clamped to **3** by `HAREM_FEMALES_MAX` because a cage holds 4 mice and the male
+  is one of them. The clamp is applied where the setting is *read*, not on the input, so
+  a value arriving from Excel import or a GitHub payload cannot bypass it.
+- Harem females should be **age-matched** (`HAREM_AGE_SPREAD_WK`, 4 weeks). A female with
+  no age-peers gets her own pair rather than being co-housed with very different sizes.
 - Males cannot be re-housed after separation (aggression)
 - Females can be re-housed after separation but get a **new cage card** (cannot be returned
   to the original cage — no individual tags, only cage tracking)
@@ -77,7 +103,8 @@ litters[]       — id, strain, motherCageId, fatherCageId, matingPairId, birthD
 matingPairs[]   — id, type, strain, maleCageId, femaleCageIds, setupDate, status,
                   lastStatusUpdate, litterIds
 experiments[]   — id, name, strain, targetN, enrolledCageIds, startDate, endDate, status
-settings{}      — email, alert thresholds, notification toggles
+settings{}      — email, alert thresholds, notification toggles, breeding rules
+                  (maxHaremFemales, firstMatingMaxWeeks)
 auditLog[]      — timestamped log of all operations (capped at 500; older entries move
                   to archivedLogs)
 ```
@@ -90,7 +117,7 @@ auditLog[]      — timestamped log of all operations (capped at 500; older entr
 | `Breeding` | Mating pairs and litter tracking, pregnancy status, harem split |
 | `LineageView` | SVG family tree per cage, relatedness checker |
 | `ExperimentsView` | Experiment cohorts, enroll AB cages |
-| `Planner` | Input sample size → mating pairs needed + week-by-week timeline |
+| `Planner` | Input n + sex → earliest feasible start date, named matings, timeline |
 | `Costs` | Monthly cost breakdown, cage-days, cost minimization |
 | `SettingsPanel` | Notifications, thresholds, GitHub sync, Excel import/export, hard reset |
 
@@ -101,6 +128,13 @@ auditLog[]      — timestamped log of all operations (capped at 500; older entr
   **Do not convert them back to `const`.**
 - `STORAGE_KEY = "colonyos_v2"` for localStorage
 - `STRAIN_META` and `STATUS_META` define colors and labels for badges
+- **Settings are merged over `INIT_SETTINGS` on load, never replaced.** A stored or
+  pushed payload predates any newly added setting, so a wholesale replace leaves the new
+  key `undefined` and every consumer silently falls back. Merging means adding a setting
+  never needs a data migration.
+- User-facing cage identifiers are the **DLAR cage card number** (`c.dlarId`), falling
+  back to the internal id only when absent. The internal id (C001) is an implementation
+  detail; it is what you can read on the physical cage that matters in the animal room.
 - Deleted records must be filtered out of every aggregate: dashboards, alerts, upcoming
   events, and stat cards all check `!isDeleted` / `!deleted`
 - Status filters should use all living statuses (active, mating, pregnant, weaning), not

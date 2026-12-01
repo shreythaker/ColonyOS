@@ -1,7 +1,7 @@
 # ColonyOS — Technical Manual
 
-**Version:** 3.2.0  
-**Last updated:** 30 November 2026  
+**Version:** 3.3.0  
+**Last updated:** 1 December 2026  
 **Audience:** Lab manager / colony editor  
 **App URL:** https://shreythaker.github.io/ColonyOS/
 
@@ -28,6 +28,7 @@
 15. [Phones & Accessibility](#15-phones--accessibility)
 16. [What Changed in 3.1.0](#16-what-changed-in-310)
 17. [What Changed in 3.2.0](#17-what-changed-in-320)
+18. [What Changed in 3.3.0](#18-what-changed-in-330)
 
 ---
 
@@ -38,7 +39,7 @@ ColonyOS is a browser-based mouse colony management app for the Montrose Lab. It
 **Key design principles:**
 - The cage (identified by its DLAR cage card number) is the unit of tracking — individual mice are not tagged
 - All state changes are logged in a full audit trail
-- Strain AB (Apcfl/fl × Cdx2Cre) mice have a disease phenotype window of **4–10 weeks of age**
+- Strain AB (Apcfl/+ × Cdx2Cre) mice have a disease phenotype window of **4–10 weeks of age**
 - Parent strains (A and B) must be maintained at or above configurable minimum thresholds at all times
 
 ---
@@ -83,13 +84,16 @@ The Dashboard is the home screen. It provides a colony-wide snapshot and surface
 |---|---|
 | Total Mice | Sum of all mice in non-retired, non-euthanized cages |
 | Est. Monthly | Active cage count × $30 (i.e., $1/cage/day) |
-| AB In Window | Total AB mice currently aged 4–10 weeks |
 | Active Litters | Count of litters with status gestating or born (deleted litters excluded) |
+
+As of 3.3.0 there are three cards. **AB In Window** was removed from the Dashboard; the
+same figure is still reported on the [Planner](#8-planner), beside the stock it has to
+be planned against, which is where it is actually acted on.
 
 ### Active Alerts
 Alerts are sorted by urgency (soonest first). Three alert types are generated automatically:
 
-**Weaning alerts** — fires for any non-deleted litter whose wean date is within the configured alert window (default: 7 days). Shows litter ID, strain, wean date, and days remaining.
+**Weaning alerts** — fires for any non-deleted litter whose wean date is within the configured alert window (default: 7 days). Shows the mother's **DLAR cage card number**, litter ID, strain, wean date, and days remaining.
 
 **Age-out alerts** — fires for every active (non-retired, non-deleted) cage:
 - **Danger** (red): cage is at or past the age-out threshold (default: 35 weeks)
@@ -103,6 +107,12 @@ Lists all non-deleted litters that are not yet weaned, sorted by date. Shows:
 - **Gestating litters** → expected birth date and days until birth
 
 Dates within 3 days are highlighted red.
+
+Every alert and event identifies cages by their **DLAR cage card number** — the label
+physically readable in the animal room — not the internal ColonyOS id (C001). The
+litter id still appears in small grey text at the end of each event row, because it is
+the only way to match the row back to its record in the Breeding tab. Cages with no
+DLAR number recorded fall back to their internal id.
 
 ### Colony Overview Table
 Per-strain breakdown showing number of male cages, female cages, and active mating pairs. Each row links to the underlying cage counts.
@@ -122,7 +132,7 @@ The Colony tab is the primary cage management interface. Cages are grouped into 
 |---|---|
 | DLAR ID | Physical cage card number from DLAR (bold) |
 | Colony ID | Internal sequential ID (e.g., C001), in gray |
-| Strain | Apcfl/fl, Cdx2Cre, or Apcfl/fl/Cdx2Cre |
+| Strain | Apcfl/+, Cdx2Cre, or Apcfl/+;Cdx2Cre |
 | Sex | M or F |
 | Count | Number of mice in the cage |
 | DOB | Date of birth |
@@ -288,36 +298,91 @@ Click **Complete** to set status to `completed` and record the end date as today
 
 ## 8. Planner
 
-The Planner calculates how many mating pairs are needed and generates a week-by-week timeline to hit a target sample size of AB mice.
+The Planner answers one question: **when can I have N cross offspring of a given sex, from contemporaneous litters, and which animals do I pair to get there?**
+
+As of 3.3.0 the start date is an *output*, not an input. You no longer supply a target date for the app to pass or fail — it works out the earliest week the colony can actually field enough eligible females, and builds the timeline from there.
 
 ### Inputs
-- **Target N:** number of AB mice needed in the phenotype window (4–10 weeks)
-- **Target date:** when the mice must be in window
-- **Notes:** optional
+- **Offspring needed (n):** how many cross mice the experiment requires
+- **Sex required:** males only, females only, or either
+- **Pups per litter:** conservative estimate, default 6
+- **Notes:** optional, echoed into the report
+
+### Parent Strain Stock panel
+
+Counts are in **mice, not cages** — a cage holds up to four animals, so a cage count says little about breeding capacity. One row per strain and sex:
+
+| Column | Meaning |
+|---|---|
+| Total | All living mice of that strain and sex |
+| In window | Aged 8–35 weeks |
+| Breedable | In window **and** passing the first-mating rule — the number that can actually be paired |
+| Soon | Under 8 weeks now, but inside the window within 4 weeks |
+
+**Soon** is the column that makes "wait two weeks and set everything up at once" a visible option rather than something you work out by hand.
+
+### Eligibility rules
+
+A female is breedable when she is 8–35 weeks old **and** either:
+- she has littered before (proven), or
+- she is under the first-mating age cap (default 15 weeks)
+
+A virgin female past the cap is excluded from plans. Breeding a female for the first time late carries a higher complication rate and smaller litters, so she is left out rather than counted and hoped for. She still appears in the report's risk list as fallback stock, with her age, so the decision to override is yours.
+
+Males have no first-mating cap and **no hard upper age limit**. Past 35 weeks they are flagged in the risk list rather than dropped, because that threshold is a cost and retirement policy, not the end of fertility.
+
+> **Proven status** is read as the proven-breeder flag **or** a non-empty litter history. The flag alone is not sufficient: it is only written when a litter is marked *born*, so females that littered before that behaviour existed still carry a history with the flag unset. Reading both means no data migration is needed. Use **Breeding Refresh** on the Colony tab to persist the flag so the Proven/Virgin badges agree.
+
+### How the start date is found
+
+The Planner scans forward week by week and takes the first week in which enough eligible females exist at the same time.
+
+It is a scan rather than a formula because eligibility is **not** monotonic in time. Waiting a week brings young animals into the window, but it also pushes older ones out of it and pushes virgins past the first-mating cap. "Wait longer" is not reliably "have more". Counting week by week is what lets the Planner notice that a 34-week proven female is no use to a cohort that cannot start for another two weeks.
+
+### Pairing rules
+
+A cross needs one parent of each strain, so a strain's females are limited by the **opposite** strain's males:
+
+- A **proven** male can hold a harem — several females, all of one strain
+- A **virgin** male can only take a single female (a pair)
+- Harems are filled before pairs, since a harem is one cage instead of several
+
+Females are grouped into **age-matched blocks** (within 4 weeks of each other) before males are considered. A female with no age-peers lands in a block of one and gets her own pair rather than being housed with animals of a very different size. Within that, oldest animals go first — they are the ones that must work now or age out — which also keeps male age at or above female age.
+
+The Planner then **trims** to what the target actually needs. It deliberately computes every pairing the colony could support, but setting all of them up for a small n would mean cages and pups the experiment has no use for.
 
 ### Output
-The planner generates a text report covering:
 
-**If enough parent stock exists for immediate AB crosses:**
-- Recommended specific cage pairings (A female × B male, or A male × B female)
-- Tip on using harems if multiple litters are needed
-- Week-by-week timeline from setup to phenotype window
-- Cost estimate for breeding and offspring cages
-- Risk flags (aging breeders, feasibility check)
+**Direct plan** — current stock is sufficient:
+- Verdict with the earliest feasible start date and what gates it
+- Named matings (DLAR cage number, age, proven flag), harems and pairs
+- Week-by-week timeline, each milestone given as a **date range**
+- Expected yield against the target, with a shortfall warning
+- Cost estimate for mating and offspring cages
+- Risk list: males past 35 weeks at pairing, females eligible today that age out before the start date, and virgins excluded by the first-mating cap
 
-**If parent stock is insufficient (two-phase plan):**
-- Phase 1: breed parent strains to generate enough A and B animals
-- Phase 2: AB cross once offspring are weaned and of age
-- Full timeline spanning both phases
+**Two-phase plan** — stock cannot reach the target at any point:
+- The best the colony could ever field, and by how much that falls short
+- Phase 1 intra-strain matings to breed the parent strains up
+- Phase 2 cross date, and — importantly — how much of the *current* stock will still be eligible by then, since animals age out while Phase 1 runs
+- A warning when the projection is *still* short after Phase 1
 
 ### Biology assumptions used by the planner
-- Time to conception: ~1.5 weeks
-- Gestation: ~3 weeks
-- Total birth lag from pairing: ~4.5 weeks
+- Sexual maturity: 8 weeks
+- Age-out: 35 weeks
+- Pairing → birth: **3.5–4.5 weeks**, reported as a range rather than a single date
 - Weaning: 3 weeks after birth
-- AB phenotype window: 4–10 weeks post-wean
-- Litter size: 7 pups average, ~3 usable per sex
-- Maximum breeder age for Phase 2 eligibility: 28 weeks
+- Cross phenotype window: 4–10 weeks of age
+- Litter size: 6 pups (conservative), 50% sex ratio
+- Harem age spread: 4 weeks
+- Forward scan horizon: 78 weeks
+
+> Every date in the report is a span, because time-to-birth is only known to within about a week and every later milestone inherits that uncertainty.
+
+### Known limitations
+- The gap calculation counts only cross mice **already** in the 4–10 week window. Cross litters currently gestating, or weaned but under 4 weeks old, are invisible to it, so it can over-recommend. The Planner is not passed the litter list.
+- Relatedness is not checked. For a cross this is mostly moot — the parents come from opposite strains and so cannot be siblings — but Phase 1 intra-strain matings carry real sibling risk. Check the Lineage tab.
+- The plan is text. It is not saved, exported, or convertible into mating pair records; you re-enter the pairings in the Breeding tab.
 
 ---
 
@@ -352,6 +417,17 @@ Enter a notification email address and toggle which alert types to send (weaning
 | Age-out threshold | 35 weeks | Age at which retirement alert fires |
 | Min. males per strain | 2 | Triggers low colony alert if breached |
 | Min. females per strain | 2 | Triggers low colony alert if breached |
+
+### General — Breeding Rules
+Added in 3.3.0. These drive the Planner's capacity arithmetic.
+
+| Setting | Default | Effect |
+|---|---|---|
+| Max females per harem | 2 | Females one proven male can cover. **Clamped to 3** — a cage holds 4 mice and the harem male is one of them. |
+| First-mating age cap (weeks) | 15 | A female that has never littered is not paired for the first time past this age. Proven breeders are capped only by the age-out threshold. |
+
+The harem clamp is applied where the value is read, not on the input, so a figure
+arriving from an Excel import or a GitHub payload cannot bypass it either.
 
 ### General — GitHub Sync
 Configure the Personal Access Token (PAT) for pushing data to GitHub.
@@ -649,3 +725,53 @@ Backups still contain deleted records, and the Colony tab still lists them under
 
 The conflict dialog now breaks cages into active, euthanized/retired and deleted rather
 than showing one combined total.
+
+---
+
+## 18. What Changed in 3.3.0
+
+### Strain nomenclature corrected
+Strain A is **Apc^fl/+**, not Apc^fl/fl, throughout the app. The compound strain is written
+`Apcfl/+;Cdx2Cre` — a semicolon, which is standard two-locus nomenclature and avoids the
+unreadable `Apcfl/+/Cdx2Cre`.
+
+Excel export now writes the new spellings. Import still accepts the old `Apcfl/fl` forms as
+aliases, so **existing Excel backups continue to load** — nothing in `Excel Backups/` is
+orphaned by this change.
+
+### Dashboard
+Alerts and Upcoming Events now identify cages by their **DLAR cage card number** instead of
+the internal ColonyOS id. Weaning alerts previously named no cage at all, only a litter id,
+which did not tell you which cage to go to.
+
+The **AB In Window** stat card was removed; the Dashboard now shows three cards. That figure
+is still on the Planner, next to the stock it has to be planned against.
+
+### Planner rebuilt
+The target date is gone as an input — the Planner now **estimates the timeline** instead of
+grading a date you supply. See [Planner](#8-planner) for the full rules. In summary:
+
+| Before | After |
+|---|---|
+| You supply a target date; app says feasible or not | App computes the earliest feasible start date |
+| Stock counted in cages | Stock counted in mice, with in-window and "entering soon" columns |
+| Any 8–35 week female counted as available | First-mating age cap excludes virgins paired too late |
+| Target n of AB mice, sex ignored | Target n **of a given sex**, at a 50% sex ratio |
+| Harems a text tip only | Harems allocated, age-matched, and costed |
+| Single dates | Date ranges reflecting the 3.5–4.5 week birth window |
+| Pairs every eligible female | Trims the plan to what the target needs |
+
+New in Settings: **max females per harem** (default 2, clamped to 3) and **first-mating age
+cap** (default 15 weeks).
+
+### Proven-breeder detection fixed
+Females that had littered before the born-handler wrote the proven flag were still being
+counted as virgins. Because the Planner's eligibility rule turns entirely on proven-versus-
+virgin, this silently discarded real breeders from plans. Proven status is now read as the
+flag **or** a non-empty litter history, and **Breeding Refresh** backfills the flag for
+females — it previously did this for males only.
+
+### Settings hydration
+A stored or pushed payload written before a setting existed left that key undefined, because
+settings were replaced wholesale on load rather than merged over the defaults. Settings are
+now merged, so adding a setting never needs a data migration.

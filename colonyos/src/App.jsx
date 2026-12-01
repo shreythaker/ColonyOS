@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback, createContext, useContext, useRef, useId } from "react";
 import {
   Download, Plus, X, Users, DollarSign, Settings, Baby, Search,
-  Edit2, RefreshCw, AlertCircle, CheckCircle2, FlaskConical,
+  Edit2, AlertCircle, CheckCircle2, FlaskConical,
   Bell, Activity, Zap, BarChart2, GitBranch, Dna,
   Scissors, ArrowUpDown, History, Heart, TrendingDown,
   Sun, Moon, Trash2, RotateCcw
@@ -26,9 +26,9 @@ const refreshToday = () => {
 const STORAGE_KEY = "colonyos_v2";
 
 const STRAIN_META = {
-  A:  { label:"Apcfl/fl",          color:"#60a5fa", bg:"rgba(59,130,246,0.13)",  border:"rgba(59,130,246,0.35)" },
+  A:  { label:"Apcfl/+",          color:"#60a5fa", bg:"rgba(59,130,246,0.13)",  border:"rgba(59,130,246,0.35)" },
   B:  { label:"Cdx2Cre",           color:"#fb923c", bg:"rgba(249,115,22,0.13)",  border:"rgba(249,115,22,0.35)" },
-  AB: { label:"Apcfl/fl/Cdx2Cre",  color:"#c084fc", bg:"rgba(168,85,247,0.13)",  border:"rgba(168,85,247,0.35)" },
+  AB: { label:"Apcfl/+;Cdx2Cre",  color:"#c084fc", bg:"rgba(168,85,247,0.13)",  border:"rgba(168,85,247,0.35)" },
 };
 const STATUS_META = {
   active:     { label:"Active",     col:"#4ade80" },
@@ -142,6 +142,14 @@ const INIT_EXPERIMENTS = [
 const INIT_SETTINGS = {
   email:"",weanAlertDays:7,ageOutWeeks:35,
   minMales:2,minFemales:2,
+  /* Breeding rules the Planner reasons with.
+     maxHaremFemales — females one proven male can cover in a single harem cage. The
+     Planner clamps this to 3: a cage holds 4 mice and the harem male is one of them.
+     firstMatingMaxWeeks — a female that has never littered is not bred for the first
+     time past this age: first pregnancies started late carry a higher complication
+     rate and smaller litters, so such females are excluded from plans rather than
+     counted and hoped for. Proven breeders are capped only by ageOutWeeks. */
+  maxHaremFemales:2, firstMatingMaxWeeks:15,
   notifyWeaning:true,notifyAgeOut:true,notifyLowColony:true,notifyCost:false,
 };
 
@@ -252,9 +260,9 @@ const Badge = ({label,color,bg}) => (
   </span>
 );
 const StrainName = ({strain}) => {
-  if (strain==="A")  return <><i>Apc</i><sup>fl/fl</sup></>;
+  if (strain==="A")  return <><i>Apc</i><sup>fl/+</sup></>;
   if (strain==="B")  return <><i>Cdx2</i><sup>Cre</sup></>;
-  if (strain==="AB") return <><i>Apc</i><sup>fl/fl</sup><span>/</span><i>Cdx2</i><sup>Cre</sup></>;
+  if (strain==="AB") return <><i>Apc</i><sup>fl/+</sup><span>;</span><i>Cdx2</i><sup>Cre</sup></>;
   return <>{strain}</>;
 };
 const StrainBadge = ({strain}) => {
@@ -329,7 +337,7 @@ function NotesCell({notes, isCarrier}) {
         style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:12,color:C.muted,cursor:hasContent?"default":"auto"}}>
         {notes&&<span>{notes}</span>}
         {notes&&isCarrier&&" · "}
-        {isCarrier&&<span style={{color:STRAIN_META.AB.color,fontStyle:"italic"}}>Carrying Apcfl/fl-Cdx2Cre pups</span>}
+        {isCarrier&&<span style={{color:STRAIN_META.AB.color,fontStyle:"italic"}}>Carrying Apcfl/+;Cdx2Cre pups</span>}
         {!hasContent&&"—"}
       </div>
       {tipPos&&hasContent&&(
@@ -338,7 +346,7 @@ function NotesCell({notes, isCarrier}) {
           padding:"10px 14px",maxWidth:320,
           boxShadow:"0 6px 20px rgba(0,0,0,.5)",pointerEvents:"none",fontSize:12,lineHeight:1.6}}>
           {notes&&<div style={{color:"#cdd9e5",marginBottom:isCarrier?6:0}}>{notes}</div>}
-          {isCarrier&&<div style={{color:STRAIN_META.AB.color,fontStyle:"italic"}}>Carrying Apcfl/fl-Cdx2Cre pups</div>}
+          {isCarrier&&<div style={{color:STRAIN_META.AB.color,fontStyle:"italic"}}>Carrying Apcfl/+;Cdx2Cre pups</div>}
         </div>
       )}
     </>
@@ -551,7 +559,7 @@ function AddCageModal({onClose, onAdd, litters, cages=[]}) {
           <Input value={form.dlarId} onChange={set("dlarId")} style={{width:"100%"}} placeholder="Animal facility cage ID (optional)"/></div>
         <div><Label>Strain</Label>
           <Select value={form.strain} onChange={set("strain")} style={{width:"100%"}}>
-            <option value="A">Apcfl/fl</option><option value="B">Cdx2Cre</option><option value="AB">Apcfl/fl / Cdx2Cre</option>
+            <option value="A">Apcfl/+</option><option value="B">Cdx2Cre</option><option value="AB">Apcfl/+;Cdx2Cre</option>
           </Select></div>
         <div><Label>Sex</Label>
           <Select value={form.sex} onChange={set("sex")} style={{width:"100%"}}>
@@ -709,9 +717,9 @@ function AddMatingPairModal({cages, litters, matingPairs=[], onClose, onAdd}) {
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
           <div><Label>Output Strain</Label>
             <Select value={form.strain} onChange={set("strain")} style={{width:"100%"}}>
-              <option value="A">Apcfl/fl × Apcfl/fl</option>
+              <option value="A">Apcfl/+ × Apcfl/+</option>
               <option value="B">Cdx2Cre × Cdx2Cre</option>
-              <option value="AB">Apcfl/fl × Cdx2Cre → Apcfl/fl/Cdx2Cre</option>
+              <option value="AB">Apcfl/+ × Cdx2Cre → Apcfl/+;Cdx2Cre</option>
             </Select></div>
           <div><Label>Male Cage</Label>
             <Select value={form.maleCageId} onChange={set("maleCageId")} style={{width:"100%"}}>
@@ -816,9 +824,9 @@ function EditPairModal({pair, cages, onClose, onSave}) {
             </Select></div>
           <div><Label>Output Strain</Label>
             <Select value={form.strain} onChange={set("strain")} style={{width:"100%"}}>
-              <option value="A">Apcfl/fl</option>
+              <option value="A">Apcfl/+</option>
               <option value="B">Cdx2Cre</option>
-              <option value="AB">Apcfl/fl/Cdx2Cre</option>
+              <option value="AB">Apcfl/+;Cdx2Cre</option>
             </Select></div>
           <div><Label>Status</Label>
             <Select value={form.status} onChange={set("status")} style={{width:"100%"}}>
@@ -973,9 +981,9 @@ function AddLitterModal({cages, litters=[], onClose, onAdd}) {
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
           <div><Label>Strain</Label>
             <Select value={form.strain} onChange={e=>setForm(f=>({...f,strain:e.target.value,motherCageId:"",fatherCageId:""}))} style={{width:"100%"}}>
-              <option value="A">Apcfl/fl</option>
+              <option value="A">Apcfl/+</option>
               <option value="B">Cdx2Cre</option>
-              <option value="AB">Apcfl/fl/Cdx2Cre</option>
+              <option value="AB">Apcfl/+;Cdx2Cre</option>
             </Select></div>
           <div><Label>Status</Label>
             <Select value={form.status} onChange={e=>setForm(f=>({...f,status:e.target.value,motherCageId:"",fatherCageId:""}))} style={{width:"100%"}}>
@@ -1398,7 +1406,7 @@ function EditCageModal({cage, litters, onClose, onSave}) {
           <Input value={form.dlarId} onChange={set("dlarId")} style={{width:"100%"}} placeholder="Animal facility ID"/></div>
         <div><Label>Strain</Label>
           <Select value={form.strain} onChange={set("strain")} style={{width:"100%"}}>
-            <option value="A">Apcfl/fl</option><option value="B">Cdx2Cre</option><option value="AB">Apcfl/fl / Cdx2Cre</option>
+            <option value="A">Apcfl/+</option><option value="B">Cdx2Cre</option><option value="AB">Apcfl/+;Cdx2Cre</option>
           </Select></div>
         <div><Label>Sex</Label>
           <Select value={form.sex} onChange={set("sex")} style={{width:"100%"}}>
@@ -1786,6 +1794,9 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
       if(c.sex === "M" && fatherProven.has(c.id) && !c.hasBreed) {
         next.hasBreed = true; changed = true;
       }
+      if(c.sex === "F" && (next.litterHistory||[]).length > 0 && !c.hasBreed) {
+        next.hasBreed = true; changed = true;
+      }
       if(changed) updatedIds.push(c.id);
       return changed ? next : c;
     }));
@@ -1890,8 +1901,8 @@ function Colony({cages, setCages, litters, setLitters, matingPairs, setMatingPai
               <Input placeholder="Search cage ID / notes…" value={search} onChange={e=>setSearch(e.target.value)} style={{paddingLeft:32,width:200}}/>
             </div>
             <Select value={fStr} onChange={e=>setFStr(e.target.value)}>
-              <option value="All">All Strains</option><option value="A">Apcfl/fl</option>
-              <option value="B">Cdx2Cre</option><option value="AB">Apcfl/fl / Cdx2Cre</option>
+              <option value="All">All Strains</option><option value="A">Apcfl/+</option>
+              <option value="B">Cdx2Cre</option><option value="AB">Apcfl/+;Cdx2Cre</option>
             </Select>
             <Select value={fSex} onChange={e=>setFSex(e.target.value)}>
               <option value="All">All Sexes</option><option value="M">Male</option><option value="F">Female</option>
@@ -2133,22 +2144,30 @@ function Dashboard({cages, litters, matingPairs, settings}) {
   const isActive = c => !["euthanized","retired"].includes(c.status);
   const totalMice   = cages.filter(isActive).reduce((s,c)=>s+c.mouseCount,0);
   const activeCages = cages.filter(isActive).length;
-  const abInW = cages.filter(c=>c.strain==="AB"&&isActive(c))
-    .filter(c=>{const w=weeksOld(c.dob);return w>=4&&w<=10;})
-    .reduce((s,c)=>s+c.mouseCount,0);
+  /* Every cage identifier surfaced to the user here is the DLAR cage-card number: that
+     is the label physically readable in the animal room, so it is the only one usable
+     when acting on an alert. The internal ColonyOS id (C001) is an implementation
+     detail and is kept only as a secondary marker for finding the record in a table.
+     Falls back to the internal id for cages with no DLAR number recorded (the field is
+     optional), which is still more useful than a dash. */
+  const dlarOf = id => {
+    if(!id) return null;
+    const c = cages.find(x=>x.id===id);
+    return (c && (c.dlarId || c.id)) || id;
+  };
 
   const alerts = [];
   litters.filter(l=>l.weanDate&&!l.deleted).forEach(l=>{
     const d=daysUntil(l.weanDate);
     if(d!==null&&d>=0&&d<=settings.weanAlertDays)
-      alerts.push({type:"warn",msg:`Litter ${l.id} (${STRAIN_META[l.strain]?.label}) weans ${fmt(l.weanDate)} — ${d}d`,tag:"Weaning",days:d});
+      alerts.push({type:"warn",msg:`Cage ${dlarOf(l.motherCageId)||"—"} · litter ${l.id} (${STRAIN_META[l.strain]?.label}) weans ${fmt(l.weanDate)} — ${d}d`,tag:"Weaning",days:d});
   });
   cages.filter(isActive).forEach(c=>{
     const w=weeksOld(c.dob);
     if(w>=settings.ageOutWeeks)
-      alerts.push({type:"danger",msg:`Cage ${c.id} (${STRAIN_META[c.strain]?.label} ${c.sex}) is ${w}wk — retirement threshold`,tag:"Age-Out"});
+      alerts.push({type:"danger",msg:`Cage ${c.dlarId||c.id} (${STRAIN_META[c.strain]?.label} ${c.sex}) is ${w}wk — retirement threshold`,tag:"Age-Out"});
     else if(w>=settings.ageOutWeeks-3)
-      alerts.push({type:"warn",msg:`Cage ${c.id} is ${w}wk — approaching retirement`,tag:"Soon"});
+      alerts.push({type:"warn",msg:`Cage ${c.dlarId||c.id} is ${w}wk — approaching retirement`,tag:"Soon"});
   });
   ["A","B"].forEach(s=>{
     const sm=cages.filter(c=>c.strain===s&&c.sex==="M"&&isActive(c)&&!c.isDeleted).length;
@@ -2175,7 +2194,6 @@ function Dashboard({cages, litters, matingPairs, settings}) {
       <div style={{display:"flex",flexWrap:"wrap",gap:14}}>
         {statCard(<Activity size={22}/>,"Total Mice",totalMice,`${activeCages} cages`)}
         {statCard(<DollarSign size={22}/>,"Est. Monthly",`$${activeCages*30}`,`$${activeCages}/day`,C.warn)}
-        {statCard(<FlaskConical size={22}/>,"AB In Window",abInW,"4–10 wks",STRAIN_META.AB.color)}
         {statCard(<Baby size={22}/>,"Active Litters",litters.filter(l=>l.status!=="weaned"&&!l.deleted).length,"gestating + born",C.pink)}
       </div>
 
@@ -2230,10 +2248,13 @@ function Dashboard({cages, litters, matingPairs, settings}) {
                 return (
                   <div key={l.id} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 12px",background:C.surf2,borderRadius:8}}>
                     <div style={{flex:1}}>
-                      <span style={{fontSize:12,fontFamily:"monospace",color:C.muted}}>{l.id}</span>
+                      <span style={{fontSize:12,fontFamily:"monospace",fontWeight:700,color:C.txt}}>{dlarOf(l.motherCageId)||"—"}</span>
                       <span style={{fontSize:13,color:C.txt,marginLeft:8}}>
                         {l.status==="born"?"Wean":"Birth"} — <StrainBadge strain={l.strain}/>
                       </span>
+                      {/* litter id stays visible, de-emphasised: it is the only way to
+                          match this row back to the record in the Breeding tab. */}
+                      <span style={{fontSize:11,fontFamily:"monospace",color:C.muted,marginLeft:8}}>{l.id}</span>
                     </div>
                     <span style={{fontSize:12,color:d!==null&&d<=3?C.danger:C.muted,fontWeight:600}}>
                       {d!==null?`in ${d}d`:"—"}
@@ -2745,293 +2766,449 @@ function ExperimentsView({experiments, cages, setExperiments, setCages, addLog})
 }
 
 /* ═══════════════════════════ PLANNER VIEW ════════════════════════ */
-function Planner({cages, matingPairs}) {
+/* Breeding-capacity planner.
+ *
+ * The question this answers is "when can I have N offspring of a given sex, from
+ * contemporaneous litters, and which animals do I pair to get there?" — not "is the
+ * date I typed feasible?". The start date is an OUTPUT, derived by scanning forward to
+ * the first week the colony can actually field enough eligible females.
+ *
+ * Why a forward scan and not a formula: eligibility is NOT monotonic in time. Waiting a
+ * week brings young animals into the breeding window but also pushes older ones out of
+ * it, and pushes virgins past the first-mating cap, so "wait longer" is not reliably
+ * "have more". Counting the eligible animals week by week is the only honest way to find
+ * the earliest workable start, and it is what lets the planner notice that a 34-week
+ * proven female is useless to a cohort that cannot start for another two weeks.
+ *
+ * Granularity note: the colony is tracked by cage, not by individual mouse, so every
+ * mouse in a cage is treated as sharing that cage's DOB and proven-breeder status. That
+ * is the finest resolution the data supports.
+ */
+const FERT_MIN_WK    = 8;    // sexual maturity
+const FERT_MAX_WK    = 35;   // colony age-out policy
+const BIRTH_MIN_WK   = 3.5;  // pairing → birth, optimistic
+const BIRTH_MAX_WK   = 4.5;  // pairing → birth, conservative (CLAUDE.md: 1–2wk + ~3wk)
+const WEAN_AGE_WK    = 3;    // pup age at weaning
+const PHENO_OPEN_WK  = 4;    // pup age when the disease window opens
+const PHENO_CLOSE_WK = 10;   // …and closes
+const PUPS_DEFAULT   = 6;    // conservative end of the 6–8 pup range
+const SCAN_WEEKS     = 78;   // how far ahead the scan looks (18 months)
+const SOON_WK        = 4;    // "entering the window soon" horizon
+/* A cage holds at most 4 mice and a harem always contains its male, so no harem can
+   hold more than 3 females however the setting is typed. Clamping here rather than
+   trusting the input keeps the planner from ever proposing an over-capacity cage. */
+const HAREM_FEMALES_MAX = 3;
+
+const numOr   = (v,d) => { const n=Number(v); return Number.isFinite(n)&&n>0 ? n : d; };
+const miceIn  = cs => cs.reduce((s,c)=>s+c.mouseCount,0);
+const ageAtWk = (c,w) => weeksOld(c.dob) + w;
+
+/* A female counts as proven if she is flagged OR has littered. The flag alone is not
+   enough: it is only written when a litter is marked "born", so females that littered
+   before that logic existed carry litterHistory with hasBreed still false. Reading both
+   avoids a data migration and stops the planner silently discarding real breeders. */
+const isProven = c => !!(c.hasBreed || (c.litterHistory||[]).length > 0);
+
+/* Females: inside 8–35wk, and a female that has never littered must also be under the
+   first-mating cap — breeding a virgin for the first time past that age carries higher
+   complication risk and smaller litters, so she is excluded outright rather than
+   counted and hoped for. A proven breeder has no such cap. */
+const femaleEligibleAt = (c,w,capWk) => {
+  const a = ageAtWk(c,w);
+  if (a < FERT_MIN_WK || a > FERT_MAX_WK) return false;
+  return isProven(c) || a <= capWk;
+};
+/* Males: no first-mating cap, and no hard upper bound. Past 35wk they are flagged as a
+   risk rather than dropped, because that mark is a cost/retirement policy, not the end
+   of fertility. */
+const maleUsableAt = (c,w) => ageAtWk(c,w) >= FERT_MIN_WK;
+
+const addWk = (base,wks) => {
+  const r = parseDate(base);
+  r.setDate(r.getDate() + Math.round(wks*7));
+  return `${r.getFullYear()}-${_p2(r.getMonth()+1)}-${_p2(r.getDate())}`;
+};
+const fDate = s => parseDate(s).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+/* A milestone is a span, not a day: time-to-birth is only known to ±half a week, and
+   every later date inherits that. Collapse to one date only when the span is zero. */
+const span = (loWks,hiWks) => {
+  const lo = fDate(addWk(todayStr,loWks)), hi = fDate(addWk(todayStr,hiWks));
+  return lo===hi ? lo : `${lo} – ${hi}`;
+};
+
+/* Capacity at week w: how many females can actually be put into a productive mating.
+   An AB cross needs one parent of each strain, so this strain's females are limited by
+   the OPPOSITE strain's males. A proven male can hold a harem (several females, all of
+   one strain — guaranteed here since a harem is drawn from a single strain pool); a
+   virgin male can only take a pair. */
+const capacityAt = (stock,w,capWk,haremMax) => {
+  const out = {};
+  for (const [fs,ms] of [["A","B"],["B","A"]]) {
+    const females = stock[fs].F.filter(c=>femaleEligibleAt(c,w,capWk));
+    const males   = stock[ms].M.filter(c=>maleUsableAt(c,w));
+    const proven  = males.filter(isProven);
+    const virgin  = males.filter(c=>!isProven(c));
+    const slots   = miceIn(proven)*haremMax + miceIn(virgin);
+    out[fs] = { females, proven, virgin, femaleCount:miceIn(females), slots,
+                usable: Math.min(miceIn(females), slots) };
+  }
+  out.total = out.A.usable + out.B.usable;
+  return out;
+};
+
+/* Females sharing a harem share a cage, so they should be near each other in age:
+   a 31-week female housed with 9-week ones is a size and dominance mismatch, not a
+   cohort. Four weeks is about one litter-interval apart — close enough to co-house,
+   far enough not to force singletons into their own cages unnecessarily. */
+const HAREM_AGE_SPREAD_WK = 4;
+
+const allocate = (group,w,haremMax) => {
+  const expand = arr => [...arr]
+    .sort((a,b)=>ageAtWk(b,w)-ageAtWk(a,w))
+    .flatMap(c=>Array.from({length:c.mouseCount},()=>c));
+  const females = expand(group.females);
+  const proven  = expand(group.proven);
+  const virgin  = expand(group.virgin);
+
+  /* Group the females into age-matched blocks BEFORE looking at males. Taking the next
+     haremMax animals off an age-sorted list almost does this already, but it breaks at
+     a gap in the age distribution — which is exactly where it matters. A female with no
+     age-peers ends up in a block of one and gets a pair of her own rather than being
+     pushed into a mismatched harem. */
+  const blocks = [];
+  for (let i=0; i<females.length; ) {
+    const head = ageAtWk(females[i],w);
+    let j = i+1;
+    while (j<females.length && j-i<haremMax && head-ageAtWk(females[j],w)<=HAREM_AGE_SPREAD_WK) j++;
+    blocks.push(females.slice(i,j));
+    i = j;
+  }
+
+  const matings = [];
+  const multi   = blocks.filter(b=>b.length>1);
+  const single  = blocks.filter(b=>b.length===1);
+  const pm = [...proven], vm = [...virgin];   // both already oldest-first
+
+  // Only a proven male may hold a harem. Both lists run oldest-first, which keeps male
+  // age at or above female age — the lab's pairing preference.
+  for (const b of multi) {
+    const m = pm.shift();
+    if (!m) { single.push(...b.map(f=>[f])); continue; }   // no proven male left: fall back to pairs
+    matings.push({male:m, females:b, maleAge:ageAtWk(m,w)});
+  }
+  // Pairs take a virgin male first so any remaining proven male stays free for a harem,
+  // but fall back to a spare proven male rather than leave a female unpaired.
+  for (const b of single) {
+    const m = vm.shift() || pm.shift();
+    if (!m) break;
+    matings.push({male:m, females:b, maleAge:ageAtWk(m,w)});
+  }
+
+  const bred = matings.reduce((s,m)=>s+m.females.length,0);
+  return {matings, bred, unplaced:females.length - bred};
+};
+
+/* Keep only as many matings as the target needs. allocate() deliberately offers every
+   pairing the colony can support; left untrimmed a request for 6 pups would set up every
+   eligible female in the colony, costing cages and producing animals the experiment has
+   no use for. Harems are kept first (one cage covers several litters) and, within that,
+   the oldest males first — those are the animals that must work now or age out. */
+const trimToNeed = (matings, needFemales) => {
+  const order = [...matings].sort((a,b)=>
+    (b.females.length - a.females.length) || (b.maleAge - a.maleAge));
+  const keep = [];
+  let covered = 0;
+  for (const m of order) {
+    if (covered >= needFemales) break;
+    keep.push(m);
+    covered += m.females.length;
+  }
+  return {keep, covered};
+};
+
+function Planner({cages, matingPairs, settings}) {
   const C = useC();
-  const [form,setForm]   = useState({numAB:12,targetDate:"2026-08-01",notes:""});
+  const [form,setForm]     = useState({targetN:40,targetSex:"M",pups:PUPS_DEFAULT,notes:""});
   const [result,setResult] = useState(null);
-  const [loading,setLoading] = useState(false);
   const set = k => e => setForm(f=>({...f,[k]:e.target.value}));
 
-  const aM = cages.filter(c=>c.strain==="A"&&c.sex==="M"&&["active","mating"].includes(c.status));
-  const aF = cages.filter(c=>c.strain==="A"&&c.sex==="F"&&["active","mating"].includes(c.status));
-  const bM = cages.filter(c=>c.strain==="B"&&c.sex==="M"&&["active","mating"].includes(c.status));
-  const bF = cages.filter(c=>c.strain==="B"&&c.sex==="F"&&["active","mating"].includes(c.status));
-  const abW = cages.filter(c=>c.strain==="AB"&&c.status==="active")
-    .filter(c=>{const w=weeksOld(c.dob);return w>=4&&w<=10;}).reduce((s,c)=>s+c.mouseCount,0);
+  const capWk    = numOr(settings?.firstMatingMaxWeeks, 15);
+  const haremMax = Math.min(HAREM_FEMALES_MAX, numOr(settings?.maxHaremFemales, 2));
+
+  const stock = useMemo(()=>{
+    const live = cages.filter(c=>!["euthanized","retired"].includes(c.status));
+    const pick = (st,sx) => live.filter(c=>c.strain===st&&c.sex===sx);
+    return {A:{F:pick("A","F"),M:pick("A","M")}, B:{F:pick("B","F"),M:pick("B","M")}};
+  },[cages]);
+
+  const abW = useMemo(()=>cages
+    .filter(c=>c.strain==="AB"&&!["euthanized","retired"].includes(c.status))
+    .filter(c=>{const w=weeksOld(c.dob);return w>=PHENO_OPEN_WK&&w<=PHENO_CLOSE_WK;})
+    .reduce((s,c)=>s+c.mouseCount,0),[cages]);
+
+  /* Snapshot rows, in mice rather than cages: a cage holds up to four animals, so a
+     cage count tells you almost nothing about breeding capacity. */
+  const snap = useMemo(()=>["A","B"].flatMap(st=>["F","M"].map(sx=>{
+    const g      = stock[st][sx];
+    const inWin  = g.filter(c=>{const a=weeksOld(c.dob);return a>=FERT_MIN_WK&&a<=FERT_MAX_WK;});
+    const ready  = sx==="F" ? g.filter(c=>femaleEligibleAt(c,0,capWk)) : inWin;
+    // Not yet mature, but will be inside the window within the horizon — the stock that
+    // makes "wait two weeks and pair everything at once" a real option.
+    const soon   = g.filter(c=>{
+      const a=weeksOld(c.dob);
+      return a<FERT_MIN_WK && a+SOON_WK>=FERT_MIN_WK;
+    });
+    return {st, sx, total:miceIn(g), inWin:miceIn(inWin), ready:miceIn(ready), soon:miceIn(soon)};
+  })),[stock,capWk]);
 
   const run = () => {
-    setLoading(true); setResult(null);
-    setTimeout(() => {
-      const numAB    = Math.max(1, parseInt(form.numAB) || 12);
-      const target   = new Date(form.targetDate);
-      const today    = new Date(todayStr);
-      const daysLeft = Math.round((target - today) / 86400000);
-      const wksLeft  = daysLeft / 7;
-      const WK_AB    = 11.5;  // pairing → phenotype window
-      const WK_P2    = 15.5;  // parent wean(7.5wk) + fertility(8wk)
-      const P2_MAX_AGE = 35 - WK_P2; // 19.5wk — still fertile when Phase 2 starts
+    const targetN = Math.max(1, Math.round(numOr(form.targetN,40)));
+    const pups    = numOr(form.pups, PUPS_DEFAULT);
+    const sexed   = form.targetSex !== "any";
+    const perLit  = sexed ? pups*0.5 : pups;
+    const litters = Math.ceil(targetN / perLit);
+    const sexLbl  = form.targetSex==="M" ? "male" : form.targetSex==="F" ? "female" : "mice of either sex";
 
-      const addW = (base, wks) => { const r=parseDate(base); r.setDate(r.getDate()+Math.round(wks*7)); return `${r.getFullYear()}-${_p2(r.getMonth()+1)}-${_p2(r.getDate())}`; };
-      const fD   = s => parseDate(s).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
-      const cid  = c => c.dlarId||c.id;
-      const cage = (c,role) => `${cid(c)} (${role}, ${weeksOld(c.dob)}wk${c.hasBreed?" — proven":""})`;
+    const L = [];
+    const nameOf = c => c.dlarId || c.id;
+    const tag    = (c,w) => `${nameOf(c)} (${ageAtWk(c,w)}wk${isProven(c)?", proven":""})`;
+    // Cage-level tag: states how many animals the cage holds, so a mouse count and the
+    // cage list beside it reconcile instead of looking like a contradiction.
+    const tagN   = (c,w) => `${nameOf(c)}${c.mouseCount>1?` ×${c.mouseCount}`:""} (${ageAtWk(c,w)}wk${isProven(c)?", proven":""})`;
+    const line   = (m,w) => `  - ${m.females.length>1?"Harem":"Pair"} ${tag(m.male,w)} × ${m.females.map(f=>tag(f,w)).join(" + ")}`;
 
-      const gap           = Math.max(0, numAB - abW);
-      const littersNeeded = gap > 0 ? Math.ceil(gap / 6) : 0;
+    L.push("### Requirement");
+    L.push(`- Target: ${targetN} ${STRAIN_META.AB.label} offspring${sexed?` (${sexLbl}s only)`:" (either sex)"}, from contemporaneous litters`);
+    L.push(`- Assuming ${pups} pups/litter${sexed?` at a 50% sex ratio → ${perLit} usable per litter`:""}`);
+    L.push(`- Litters needed: ${litters} — so ${litters} female${litters!==1?"s":""} must be bred simultaneously`);
+    L.push(`- Harem capacity: ${haremMax} female(s) per proven male · first-mating cap: ${capWk}wk`);
 
-      const aF_f = aF.filter(c=>{const w=weeksOld(c.dob);return w>=8&&w<35;});
-      const bM_f = bM.filter(c=>{const w=weeksOld(c.dob);return w>=8&&w<35;});
-      const aM_f = aM.filter(c=>{const w=weeksOld(c.dob);return w>=8&&w<35;});
-      const bF_f = bF.filter(c=>{const w=weeksOld(c.dob);return w>=8&&w<35;});
-      const maxDirectPairs = Math.min(aF_f.length + aM_f.length, bM_f.length + bF_f.length);
-      const needParentBreed = littersNeeded > 0 && maxDirectPairs < littersNeeded;
+    // ── earliest week the current colony can field enough eligible females ──
+    let startWk = null, cap = null, best = {total:-1,w:0};
+    for (let w=0; w<=SCAN_WEEKS; w++) {
+      const c = capacityAt(stock,w,capWk,haremMax);
+      if (c.total > best.total) best = {total:c.total, w};
+      if (c.total >= litters) { startWk = w; cap = c; break; }
+    }
 
-      const lines = [];
+    if (startWk === null) {
+      // ── TWO-PHASE: breed the parent strains up first ──
+      L.push("");
+      L.push("### Verdict — parent strains must be bred up first");
+      L.push(`- Best the current colony can ever field is ${best.total} simultaneous litter(s), ${best.w===0?"right now":`at ~${span(best.w,best.w)}`} — short of ${litters} by ${litters-best.total}`);
+      L.push(`- Breeding up the parent strains is therefore Phase 1; the ${STRAIN_META.AB.label} cross becomes Phase 2`);
 
-      // ── Gap Analysis ────────────────────────────────────────────────
-      lines.push("### Gap Analysis");
-      lines.push(`- Target: ${numAB} AB mice in the 4–10 week window by ${fD(form.targetDate)}`);
-      lines.push(`- Currently in window: ${abW} mice`);
-      lines.push(`- Gap to fill: ${gap} mice`);
-      lines.push(`- Litters needed: ${littersNeeded} (at 6–8 pups/litter)`);
-      if(needParentBreed) {
-        lines.push(`- Parent strain breeding required — AB cross postponed to Phase 2 (~Week 16)`);
-        const p2Open = addW(addW(addW(todayStr, WK_P2), 4.5), 7);
-        lines.push(`- Earliest AB mice in window: ~${fD(addW(p2Open, 4))} (${Math.round(WK_P2 + WK_AB)} weeks from today)`);
-      } else {
-        const feasible = wksLeft >= WK_AB;
-        lines.push(`- Time available: ${daysLeft} days (${wksLeft.toFixed(1)} weeks) — minimum needed: ${WK_AB} weeks`);
-        if(feasible) lines.push(`- Status: FEASIBLE — ${(wksLeft - WK_AB).toFixed(1)} week buffer`);
-        else         lines.push(`- Status: NOT FEASIBLE — ${Math.ceil(WK_AB - wksLeft)} week(s) short; start immediately or adjust target date`);
+      const shortfall = litters - best.total;
+      L.push("");
+      L.push("### Phase 1 — breed up the parent strains (start now)");
+      let newF = 0;
+      for (const st of ["A","B"]) {
+        // Intra-strain cross: same-strain females, limited by same-strain males.
+        const females = stock[st].F.filter(c=>femaleEligibleAt(c,0,capWk));
+        const males   = stock[st].M.filter(c=>maleUsableAt(c,0));
+        const proven  = males.filter(isProven), virgin = males.filter(c=>!isProven(c));
+        const slots   = miceIn(proven)*haremMax + miceIn(virgin);
+        const need    = Math.ceil(Math.ceil(shortfall/2) / (pups*0.5));  // litters to yield half the shortfall in new females
+        const all     = allocate({females,proven,virgin},0,haremMax);
+        const {keep,covered} = trimToNeed(all.matings, need);
+        newF += Math.floor(covered*pups*0.5);
+        L.push(`- ${STRAIN_META[st].label} × ${STRAIN_META[st].label}: ${need} litter(s) wanted, ${covered} possible now (${miceIn(females)} eligible female(s), ${slots} male slot(s))`);
+        keep.forEach(m=>L.push(line(m,0)));
+        if (covered < need) L.push(`  - WARNING: ${need-covered} litter(s) short — acquire additional ${STRAIN_META[st].label} stock`);
       }
 
-      if(!needParentBreed) {
-        // ── DIRECT PLAN: enough stock for immediate AB cross ────────────
-        const useAF = aF_f.slice(0, littersNeeded);
-        const useBM = bM_f.slice(0, littersNeeded);
-        const useAM = aM_f.slice(0, Math.max(0, littersNeeded - useAF.length));
-        const useBF = bF_f.slice(0, Math.max(0, littersNeeded - useAF.length));
-        let suggested = 0;
+      // Phase 2 opens when Phase 1 offspring reach fertility.
+      const p2Lo = BIRTH_MIN_WK + FERT_MIN_WK, p2Hi = BIRTH_MAX_WK + FERT_MIN_WK;
+      const p2cap = capacityAt(stock, Math.round(p2Hi), capWk, haremMax);
+      const proj  = p2cap.total + newF;
+      L.push("");
+      L.push(`### Phase 2 — ${STRAIN_META.AB.label} cross (opens ${span(p2Lo,p2Hi)})`);
+      L.push(`- New parent females reaching ${FERT_MIN_WK}wk: ~${newF}`);
+      L.push(`- Of the current stock, only ${p2cap.total} female(s) will still be eligible by then — the rest age out or pass the first-mating cap while Phase 1 runs`);
+      L.push(`- Projected Phase 2 capacity: ~${proj} litter(s) against ${litters} needed`);
+      if (proj < litters) L.push(`- WARNING: still ~${litters-proj} litter(s) short after Phase 1 — split the cohort over two rounds, reduce n, or buy in stock`);
+      L.push(`- Set up all ${litters} crosses together so the cohort stays contemporaneous`);
+      L.push("");
+      L.push("### Timeline");
+      L.push(`- Today (${fDate(todayStr)}): set up Phase 1 parent-strain matings`);
+      L.push(`- ${span(BIRTH_MIN_WK,BIRTH_MAX_WK)}: Phase 1 litters born`);
+      L.push(`- ${span(BIRTH_MIN_WK+WEAN_AGE_WK,BIRTH_MAX_WK+WEAN_AGE_WK)}: wean — sex and reserve future breeders`);
+      L.push(`- ${span(p2Lo,p2Hi)}: new breeders fertile — set up all ${litters} ${STRAIN_META.AB.label} crosses`);
+      L.push(`- ${span(p2Lo+BIRTH_MIN_WK,p2Hi+BIRTH_MAX_WK)}: cross litters born`);
+      L.push(`- ${span(p2Lo+BIRTH_MIN_WK+PHENO_OPEN_WK,p2Hi+BIRTH_MAX_WK+PHENO_OPEN_WK)}: offspring reach ${PHENO_OPEN_WK}wk — study can start`);
+      L.push(`- ${span(p2Lo+BIRTH_MIN_WK+PHENO_CLOSE_WK,p2Hi+BIRTH_MAX_WK+PHENO_CLOSE_WK)}: offspring reach ${PHENO_CLOSE_WK}wk — window closes`);
+      L.push("");
+      L.push("### Risks & Recommendations");
+      L.push(`- Hold back young animals as Phase 2 breeders — do not spend them on Phase 1`);
+      L.push("- Re-run this plan after Phase 1 weaning, when real litter sizes and sex ratios are known");
+      L.push("- Avoid pairing siblings from the same litter — check the Lineage tab");
+      if (form.notes) L.push(`- Note: ${form.notes}`);
+      setResult(L.join("\n"));
+      return;
+    }
 
-        const birthDate  = addW(todayStr, 4.5);
-        const weanDate   = addW(birthDate, 3);
-        const windowOpen = addW(weanDate, 4);
-        const windowClose= addW(weanDate, 10);
-        const feasible   = wksLeft >= WK_AB;
+    // ── DIRECT PLAN ──
+    /* Allocate both strains fully, then trim to what the target actually needs. Pairing
+       every eligible female would mean cages and pups the experiment has no use for —
+       for a small n that is several times the cost of the cohort being planned. */
+    const mA = allocate(cap.A, startWk, haremMax);   // A females × B males
+    const mB = allocate(cap.B, startWk, haremMax);   // B females × A males
+    const offered = [...mA.matings.map(m=>({...m,fs:"A"})), ...mB.matings.map(m=>({...m,fs:"B"}))];
+    const {keep, covered} = trimToNeed(offered, litters);
+    const reserve = (mA.bred + mB.bred) - covered;
 
-        lines.push("");
-        lines.push("### Recommended AB Cross Pairings");
-        if(gap <= 0) {
-          lines.push(`- No new pairings needed — ${abW} mice already in window meets target`);
-        } else {
-          useAF.forEach((c,i) => { if(useBM[i]) { lines.push(`- Pair ${cage(c,"Apcfl/fl F")} × ${cage(useBM[i],"Cdx2Cre M")}`); suggested++; } });
-          useAM.forEach((c,i) => { if(useBF[i]) { lines.push(`- Pair ${cage(c,"Apcfl/fl M")} × ${cage(useBF[i],"Cdx2Cre F")}`); suggested++; } });
-          const provenBM = bM_f.filter(c=>c.hasBreed);
-          if(littersNeeded >= 3 && provenBM.length) lines.push(`- Tip: Harem with proven Cdx2Cre male(s) ${provenBM.map(cid).join(", ")} reduces cage count`);
-        }
+    L.push("");
+    L.push("### Verdict");
+    L.push(startWk===0
+      ? `- FEASIBLE NOW — ${cap.total} female(s) are eligible today, ${litters} needed`
+      : `- FEASIBLE from ${span(startWk,startWk)} (${startWk} week${startWk!==1?"s":""} out) — the earliest week ${litters} eligible females exist at once`);
+    if (startWk>0) L.push(`- Gated by the youngest animals needed: waiting lets them reach ${FERT_MIN_WK}wk so every litter is set up together`);
+    L.push(`- Eligible then: ${cap.A.femaleCount} ${STRAIN_META.A.label} + ${cap.B.femaleCount} ${STRAIN_META.B.label} female(s); male slots ${cap.A.slots}/${cap.B.slots}`);
 
-        lines.push("");
-        lines.push("### Timeline (week-by-week)");
-        lines.push(`- Today (${fD(todayStr)}): Set up ${suggested} AB cross pair(s)`);
-        lines.push(`- ~Week 1–2 (${fD(addW(todayStr,1.5))}): Expected conception`);
-        lines.push(`- ~Week 4–5 (${fD(birthDate)}): Expected births — record litter sizes`);
-        lines.push(`- ~Week 7–8 (${fD(weanDate)}): Wean pups — sex and cage AB offspring`);
-        lines.push(`- ~Week 11–12 (${fD(windowOpen)}): AB mice enter 4-week phenotype window`);
-        lines.push(`- Window closes ~${fD(windowClose)} (10 weeks of age)`);
-        if(!feasible) lines.push(`- NOTE: AB mice will be in window from ${fD(windowOpen)}${Math.ceil((new Date(windowOpen)-target)/86400000)>0?` — ${Math.ceil((new Date(windowOpen)-target)/86400000)} days after target`:" — on schedule"}`);
+    L.push("");
+    L.push(`### Matings to set up (${keep.length} cage(s), ${covered} females bred)`);
+    for (const fs of ["A","B"]) {
+      const ms   = fs==="A" ? "B" : "A";
+      const mine = keep.filter(m=>m.fs===fs);
+      if (!mine.length) continue;
+      L.push(`- ${STRAIN_META[fs].label} females × ${STRAIN_META[ms].label} males:`);
+      mine.forEach(m=>L.push(line(m,startWk)));
+    }
+    if (covered < litters) L.push(`- SHORT by ${litters-covered} litter(s) — no further eligible female and male combination exists`);
+    if (reserve > 0)       L.push(`- ${reserve} further eligible female(s) left unpaired — add some as margin, since not every pairing takes`);
+    const shown = keep.flatMap(m=>[m.male,...m.females]).map(c=>c.id);
+    if (new Set(shown).size < shown.length)
+      L.push(`- A cage ID repeating means several animals from that cage: the colony is tracked per cage, not per mouse, so each line above is one animal out of it`);
 
-        const pupCages  = Math.ceil((littersNeeded * 7) / 4);
-        const breedCost = suggested * Math.max(daysLeft, 0);
-        const pupCost   = pupCages * 70;
-        lines.push("");
-        lines.push("### Cost Estimate");
-        lines.push(`- Breeding cages: ${suggested} × ${Math.max(daysLeft,0)} days = $${breedCost}`);
-        lines.push(`- Offspring cages: ~${pupCages} cage(s) × 70 days = $${pupCost}`);
-        lines.push(`- Estimated total: ~$${breedCost + pupCost}`);
+    L.push("");
+    L.push("### Timeline");
+    const bLo = startWk+BIRTH_MIN_WK, bHi = startWk+BIRTH_MAX_WK;
+    L.push(`- ${span(startWk,startWk)}: set up ${keep.length} mating cage(s)`);
+    L.push(`- ${span(bLo,bHi)}: litters born — record sizes and sex ratios`);
+    L.push(`- ${span(bLo+WEAN_AGE_WK,bHi+WEAN_AGE_WK)}: wean at ${WEAN_AGE_WK}wk — sex and cage the cross offspring`);
+    L.push(`- ${span(bLo+PHENO_OPEN_WK,bHi+PHENO_OPEN_WK)}: offspring reach ${PHENO_OPEN_WK}wk — study can start`);
+    L.push(`- ${span(bLo+PHENO_CLOSE_WK,bHi+PHENO_CLOSE_WK)}: offspring reach ${PHENO_CLOSE_WK}wk — window closes`);
+    L.push(`- Total lead time: ${(bLo+PHENO_OPEN_WK).toFixed(1)}–${(bHi+PHENO_OPEN_WK).toFixed(1)} weeks to study start`);
 
-        lines.push("");
-        lines.push("### Risks & Recommendations");
-        const agingAF = aF.filter(c=>weeksOld(c.dob)>=32);
-        const agingBM = bM.filter(c=>weeksOld(c.dob)>=32);
-        if(!feasible)      lines.push(`- CRITICAL: Target date is too soon — start immediately, plan delivery ${fD(windowOpen)}`);
-        if(agingAF.length) lines.push(`- ${agingAF.length} Apcfl/fl female(s) aging out soon (32+ wk): ${agingAF.map(cid).join(", ")}`);
-        if(agingBM.length) lines.push(`- ${agingBM.length} Cdx2Cre male(s) aging out soon (32+ wk): ${agingBM.map(cid).join(", ")}`);
-        lines.push("- Monitor litters at birth; supplement or replace if litter size < 4");
-        lines.push("- Update wean dates in the app promptly so weaning alerts fire on time");
-        lines.push("- Avoid pairing siblings from the same litter — check the Lineage tab");
-        if(form.notes) lines.push(`- Note: ${form.notes}`);
+    L.push("");
+    L.push("### Expected Yield");
+    const totalPups = covered*pups;
+    L.push(`- ${covered} litter(s) × ${pups} pups = ~${totalPups} offspring`);
+    if (sexed) {
+      const got = Math.floor(totalPups*0.5);
+      L.push(`- At 50% sex ratio: ~${got} ${sexLbl}(s) against a target of ${targetN}`);
+      if (got < targetN) L.push(`- SHORT by ~${targetN-got} — sex ratios vary litter to litter, so expect to top up with a second round`);
+    }
 
-      } else {
-        // ── TWO-PHASE PLAN: parent strain first, AB cross in Phase 2 ────
-        // Animals still fertile when Phase 2 starts (young enough to hold in reserve)
-        const p2_aF = aF_f.filter(c => weeksOld(c.dob) <= P2_MAX_AGE);
-        const p2_aM = aM_f.filter(c => weeksOld(c.dob) <= P2_MAX_AGE);
-        const p2_bM = bM_f.filter(c => weeksOld(c.dob) <= P2_MAX_AGE);
-        const p2_bF = bF_f.filter(c => weeksOld(c.dob) <= P2_MAX_AGE);
-        // Animals too old for Phase 2 — use them for Phase 1 parent breeding
-        const old_aF = aF_f.filter(c => weeksOld(c.dob) > P2_MAX_AGE);
-        const old_aM = aM_f.filter(c => weeksOld(c.dob) > P2_MAX_AGE);
-        const old_bM = bM_f.filter(c => weeksOld(c.dob) > P2_MAX_AGE);
-        const old_bF = bF_f.filter(c => weeksOld(c.dob) > P2_MAX_AGE);
+    L.push("");
+    L.push("### Cost Estimate");
+    const breedDays = Math.round((BIRTH_MAX_WK+WEAN_AGE_WK)*7);
+    const pupCages  = Math.ceil(totalPups*0.5/4)*2;      // sexes housed separately
+    const pupDays   = Math.round((PHENO_CLOSE_WK-WEAN_AGE_WK)*7);
+    L.push(`- Mating cages: ${keep.length} × ${breedDays} days = $${keep.length*breedDays}`);
+    L.push(`- Offspring cages: ~${pupCages} × ${pupDays} days = $${pupCages*pupDays}`);
+    L.push(`- Estimated total: ~$${keep.length*breedDays + pupCages*pupDays}`);
 
-        // How many new A/B animals must Phase 1 produce for Phase 2 to have enough
-        const needNewA = Math.max(0, littersNeeded - (p2_aF.length + p2_aM.length));
-        const needNewB = Math.max(0, littersNeeded - (p2_bM.length + p2_bF.length));
-        const aaLitters = needNewA > 0 ? Math.ceil(needNewA / 3) : 0;
-        const bbLitters = needNewB > 0 ? Math.ceil(needNewB / 3) : 0;
+    L.push("");
+    L.push("### Risks & Recommendations");
+    const oldMales = [...cap.A.proven,...cap.A.virgin,...cap.B.proven,...cap.B.virgin]
+      .filter(c=>ageAtWk(c,startWk)>FERT_MAX_WK);
+    if (oldMales.length) L.push(`- ${miceIn(oldMales)} male(s) will be past ${FERT_MAX_WK}wk at pairing: ${oldMales.map(c=>tagN(c,startWk)).join(", ")} — still fertile, but replace them soon`);
+    for (const st of ["A","B"]) {
+      const lost = stock[st].F.filter(c=>femaleEligibleAt(c,0,capWk)&&!femaleEligibleAt(c,startWk,capWk));
+      if (lost.length) L.push(`- ${miceIn(lost)} ${STRAIN_META[st].label} female(s) eligible today age out before ${span(startWk,startWk)}: ${lost.map(c=>tagN(c,0)).join(", ")} — use them now or lose them`);
+      const held = stock[st].F.filter(c=>!isProven(c)&&weeksOld(c.dob)>capWk&&weeksOld(c.dob)<=FERT_MAX_WK);
+      if (held.length) L.push(`- ${miceIn(held)} ${STRAIN_META[st].label} female(s) excluded as virgins past the ${capWk}wk first-mating cap: ${held.map(c=>tagN(c,0)).join(", ")} — fallback stock only`);
+    }
+    L.push(`- Pregnancy is not guaranteed; expect a few pairings not to take and re-run this plan once births are recorded`);
+    L.push("- Avoid pairing siblings from the same litter — check the Lineage tab");
+    if (form.notes) L.push(`- Note: ${form.notes}`);
 
-        // Phase 1 pairs: prefer "old" animals (too old for Phase 2), supplement with young if needed
-        const aaAF_use = [...old_aF, ...p2_aF].slice(0, aaLitters);
-        const aaAM_use = [...old_aM, ...p2_aM].slice(0, aaLitters);
-        const bbBM_use = [...old_bM, ...p2_bM].slice(0, bbLitters);
-        const bbBF_use = [...old_bF, ...p2_bF].slice(0, bbLitters);
-
-        // Phase 2 pool: young animals NOT consumed by Phase 1
-        const p1_AF = new Set(aaAF_use.map(c=>c.id));
-        const p1_AM = new Set(aaAM_use.map(c=>c.id));
-        const p1_BM = new Set(bbBM_use.map(c=>c.id));
-        const p1_BF = new Set(bbBF_use.map(c=>c.id));
-        const p2_avail_aF = p2_aF.filter(c=>!p1_AF.has(c.id));
-        const p2_avail_aM = p2_aM.filter(c=>!p1_AM.has(c.id));
-        const p2_avail_bM = p2_bM.filter(c=>!p1_BM.has(c.id));
-        const p2_avail_bF = p2_bF.filter(c=>!p1_BF.has(c.id));
-
-        // Phase 2 date calculations
-        const p2Start      = addW(todayStr, WK_P2);
-        const p2Birth      = addW(p2Start,  4.5);
-        const p2Wean       = addW(p2Birth,  3);
-        const p2WindowOpen = addW(p2Wean,   4);
-        const p2WindowClose= addW(p2Wean,   10);
-        const p2DaysLeft   = Math.round((target - new Date(p2Start)) / 86400000);
-        const p2Feasible   = p2DaysLeft / 7 >= WK_AB;
-
-        // ── Phase 1: Parent Strain Breeding Plan ──
-        lines.push("");
-        lines.push("### Phase 1 — Parent Strain Breeding Plan");
-        lines.push(`- Insufficient stock for all ${littersNeeded} AB cross pairs — breed up parent strain(s) first`);
-        lines.push(`- All ${littersNeeded} AB cross pairs will start together in Phase 2 (~${fD(p2Start)}) for simultaneous cohort delivery`);
-
-        if(aaLitters > 0) {
-          lines.push(`- Apcfl/fl × Apcfl/fl — need ${needNewA} new A breeder(s); set up ${aaLitters} intra-strain pair(s):`);
-          const aaP = Math.min(aaAF_use.length, aaAM_use.length);
-          for(let i=0;i<aaP;i++) lines.push(`  - ${cage(aaAM_use[i],"Apcfl/fl M")} × ${cage(aaAF_use[i],"Apcfl/fl F")}`);
-          if(aaP < aaLitters) lines.push(`  - WARNING: Only ${aaP} Apcfl/fl pair(s) available; need ${aaLitters} — acquire additional Apcfl/fl stock`);
-          const provenA = aaAM_use.filter(c=>c.hasBreed);
-          if(aaLitters >= 3 && provenA.length) lines.push(`  - Tip: Harem with proven Apcfl/fl male(s) ${provenA.map(cid).join(", ")} reduces cages`);
-        } else {
-          lines.push(`- Apcfl/fl: ${p2_avail_aF.length + p2_avail_aM.length} animal(s) reserved for Phase 2 (sufficient)`);
-        }
-
-        if(bbLitters > 0) {
-          lines.push(`- Cdx2Cre × Cdx2Cre — need ${needNewB} new B breeder(s); set up ${bbLitters} intra-strain pair(s):`);
-          const bbP = Math.min(bbBM_use.length, bbBF_use.length);
-          for(let i=0;i<bbP;i++) lines.push(`  - ${cage(bbBM_use[i],"Cdx2Cre M")} × ${cage(bbBF_use[i],"Cdx2Cre F")}`);
-          if(bbP < bbLitters) lines.push(`  - WARNING: Only ${bbP} Cdx2Cre pair(s) available; need ${bbLitters} — acquire additional Cdx2Cre stock`);
-          const provenB = bbBM_use.filter(c=>c.hasBreed);
-          if(bbLitters >= 3 && provenB.length) lines.push(`  - Tip: Harem with proven Cdx2Cre male(s) ${provenB.map(cid).join(", ")} reduces cages`);
-        } else {
-          lines.push(`- Cdx2Cre: ${p2_avail_bM.length + p2_avail_bF.length} animal(s) reserved for Phase 2 (sufficient)`);
-        }
-
-        // ── Phase 2: AB Cross Plan ──
-        lines.push("");
-        lines.push(`### Phase 2 — AB Cross Pairings (starting ~${fD(p2Start)})`);
-        lines.push(`- Set up all ${littersNeeded} AB cross pair(s) simultaneously once new breeders reach fertility`);
-        // Suggest specific Phase 2 pairs from reserved young animals (new breeders fill remainder)
-        const p2_useAF = p2_avail_aF.slice(0, littersNeeded);
-        const p2_useBM = p2_avail_bM.slice(0, littersNeeded);
-        const p2_useAM = p2_avail_aM.slice(0, Math.max(0, littersNeeded - p2_useAF.length));
-        const p2_useBF = p2_avail_bF.slice(0, Math.max(0, littersNeeded - p2_useAF.length));
-        let p2Suggested = 0;
-        p2_useAF.forEach((c,i) => { if(p2_useBM[i]) { lines.push(`- Pair ${cage(c,"Apcfl/fl F")} × ${cage(p2_useBM[i],"Cdx2Cre M")} [reserved from current stock]`); p2Suggested++; } });
-        p2_useAM.forEach((c,i) => { if(p2_useBF[i]) { lines.push(`- Pair ${cage(c,"Apcfl/fl M")} × ${cage(p2_useBF[i],"Cdx2Cre F")} [reserved from current stock]`); p2Suggested++; } });
-        const newBreedersNeeded = littersNeeded - p2Suggested;
-        if(newBreedersNeeded > 0) lines.push(`- ${newBreedersNeeded} additional pair(s) to be formed from new Phase 1 offspring (select at weaning)`);
-        const provenP2BM = p2_avail_bM.filter(c=>c.hasBreed);
-        if(littersNeeded >= 3 && provenP2BM.length) lines.push(`- Tip: Harem with proven Cdx2Cre male(s) ${provenP2BM.map(cid).join(", ")} reduces Phase 2 cage count`);
-        if(!p2Feasible) lines.push(`- NOTE: Phase 2 AB mice will enter window ~${fD(p2WindowOpen)} — ${Math.ceil((new Date(p2WindowOpen)-target)/86400000)} days after original target`);
-
-        // ── Two-Phase Timeline ──
-        lines.push("");
-        lines.push("### Two-Phase Timeline");
-        lines.push(`Phase 1 — Parent strain breeding`);
-        lines.push(`- Today (${fD(todayStr)}): Set up ${aaLitters} Apcfl/fl pair(s) + ${bbLitters} Cdx2Cre pair(s)`);
-        lines.push(`- ~Week 4–5 (${fD(addW(todayStr,4.5))}): Parent strain pups born`);
-        lines.push(`- ~Week 7–8 (${fD(addW(todayStr,7.5))}): Parent pups weaned — sex and identify future AB breeders`);
-        lines.push(`- ~Week 15–16 (${fD(p2Start)}): New breeders reach 8-week fertility`);
-        lines.push(`Phase 2 — AB cross (all ${littersNeeded} pairs set up simultaneously)`);
-        lines.push(`- ~Week 17 (${fD(addW(p2Start,1.5))}): Expected AB conception`);
-        lines.push(`- ~Week 20 (${fD(p2Birth)}): Expected AB births — record litter sizes`);
-        lines.push(`- ~Week 23 (${fD(p2Wean)}): AB pups weaned`);
-        lines.push(`- ~Week 27 (${fD(p2WindowOpen)}): AB mice enter 4–10 week phenotype window`);
-        lines.push(`- Window closes ~${fD(p2WindowClose)} — total lead time ~${Math.round(WK_P2 + WK_AB)} weeks from today`);
-
-        // ── Cost Estimate ──
-        const p1CageDays = (aaLitters + bbLitters) * Math.round(WK_P2 * 7);
-        const p2BreedDays= littersNeeded * Math.round(WK_AB * 7);
-        const pupCages   = Math.ceil((littersNeeded * 7) / 4);
-        const pupCost    = pupCages * 70;
-        lines.push("");
-        lines.push("### Cost Estimate");
-        lines.push(`- Phase 1 parent cages: ${aaLitters + bbLitters} × ${Math.round(WK_P2*7)} days = $${p1CageDays}`);
-        lines.push(`- Phase 2 breeding cages: ${littersNeeded} × ${Math.round(WK_AB*7)} days = $${p2BreedDays}`);
-        lines.push(`- Offspring cages: ~${pupCages} cage(s) × 70 days = $${pupCost}`);
-        lines.push(`- Estimated total: ~$${p1CageDays + p2BreedDays + pupCost}`);
-
-        // ── Risks ──
-        lines.push("");
-        lines.push("### Risks & Recommendations");
-        const agingAF2 = aF.filter(c=>weeksOld(c.dob)>=32);
-        const agingBM2 = bM.filter(c=>weeksOld(c.dob)>=32);
-        if(!p2Feasible) lines.push(`- AB cohort will arrive after target date — adjust experiment schedule to ~${fD(p2WindowOpen)}`);
-        if(agingAF2.length) lines.push(`- ${agingAF2.length} Apcfl/fl female(s) aging out soon (32+ wk): ${agingAF2.map(cid).join(", ")} — use for Phase 1 A×A`);
-        if(agingBM2.length) lines.push(`- ${agingBM2.length} Cdx2Cre male(s) aging out soon (32+ wk): ${agingBM2.map(cid).join(", ")} — use for Phase 1 B×B`);
-        lines.push("- Reserve young animals (≤19 wk) for Phase 2 — do not re-pair them before then");
-        lines.push("- Monitor Phase 1 litters; track sex ratio to confirm enough breeders of each sex");
-        lines.push("- Avoid pairing siblings from the same litter — check the Lineage tab");
-        if(form.notes) lines.push(`- Note: ${form.notes}`);
-      }
-
-      setResult(lines.join("\n"));
-      setLoading(false);
-    }, 50);
+    setResult(L.join("\n"));
   };
 
   const renderMd = txt => txt.split("\n").map((line,i)=>{
     if(line.startsWith("###")) return <div key={i} style={{fontWeight:700,fontSize:14,color:STRAIN_META.AB.color,marginTop:18,marginBottom:6,borderBottom:`1px solid ${C.bdr}`,paddingBottom:4}}>{line.replace("###","").trim()}</div>;
     if(!line.trim()) return <div key={i} style={{height:5}}/>;
-    if(line.trim().startsWith("-")) return <div key={i} style={{paddingLeft:14,display:"flex",gap:8,fontSize:13,lineHeight:1.7}}><span style={{color:C.muted}}>•</span><span>{line.trim().slice(1).trim()}</span></div>;
+    if(line.trim().startsWith("-")) {
+      const depth = line.search(/\S/) > 0 ? 1 : 0;
+      const body  = line.trim().slice(1).trim();
+      const warn  = /^(WARNING|SHORT|CRITICAL)\b/.test(body);
+      return (
+        <div key={i} style={{paddingLeft:14+depth*18,display:"flex",gap:8,fontSize:13,lineHeight:1.7,
+          color:warn?C.danger:undefined}}>
+          <span style={{color:warn?C.danger:C.muted}}>{depth?"◦":"•"}</span><span>{body}</span>
+        </div>
+      );
+    }
     return <div key={i} style={{fontSize:13,lineHeight:1.7}}>{line}</div>;
   });
 
+  const Num = ({v,col}) => <span style={{fontFamily:"'IBM Plex Mono',monospace",fontWeight:700,color:col||C.txt}}>{v}</span>;
+
   return (
     <div className="cos-pagepad" style={{padding:24,display:"flex",flexDirection:"column",gap:20}}>
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}}>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1.4fr",gap:20}} className="cos-planrow">
         <Card>
           <div style={{fontSize:13,fontWeight:700,color:C.txt,marginBottom:16,display:"flex",alignItems:"center",gap:8}}>
             <FlaskConical size={15} style={{color:STRAIN_META.AB.color}}/>Experiment Parameters
           </div>
           <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            <div><Label>AB mice needed (n =)</Label>
-              <Input type="number" min={1} value={form.numAB} onChange={set("numAB")} style={{width:"100%"}}/></div>
-            <div><Label>Target date (in-window by)</Label>
-              <Input type="date" value={form.targetDate} onChange={set("targetDate")} style={{width:"100%"}}/></div>
+            <div><Label>Offspring needed (n =)</Label>
+              <Input type="number" min={1} value={form.targetN} onChange={set("targetN")} style={{width:"100%"}}/></div>
+            <div><Label>Sex required</Label>
+              <Select value={form.targetSex} onChange={set("targetSex")} style={{width:"100%"}}>
+                <option value="M">Males only</option>
+                <option value="F">Females only</option>
+                <option value="any">Either sex</option>
+              </Select></div>
+            <div><Label>Pups per litter (conservative)</Label>
+              <Input type="number" min={1} value={form.pups} onChange={set("pups")} style={{width:"100%"}}/></div>
             <div><Label>Notes</Label>
-              <TextArea value={form.notes} onChange={set("notes")} rows={3} style={{width:"100%"}} placeholder="Sex ratio, cohort requirements, etc."/></div>
-            <button onClick={run} disabled={loading} style={btn({background:loading?C.surf2:STRAIN_META.AB.color+"cc",color:"#fff",justifyContent:"center",padding:"10px 18px"})}>
-              {loading ? <><RefreshCw size={14} style={{animation:"spin 1s linear infinite"}}/>Analyzing…</> : <><Zap size={14}/>Generate Plan</>}
+              <TextArea value={form.notes} onChange={set("notes")} rows={2} style={{width:"100%"}} placeholder="Cohort requirements, constraints, etc."/></div>
+            <button onClick={run} style={btn({background:STRAIN_META.AB.color+"cc",color:"#fff",justifyContent:"center",padding:"10px 18px"})}>
+              <Zap size={14}/>Estimate Timeline
             </button>
+            <div style={{fontSize:11,color:C.muted,lineHeight:1.6}}>
+              The start date is calculated, not chosen: the planner finds the earliest week
+              enough eligible females exist at once.
+            </div>
           </div>
         </Card>
         <Card>
-          <div style={{fontSize:13,fontWeight:700,color:C.txt,marginBottom:12}}>Colony Snapshot</div>
-          <div style={{display:"flex",flexDirection:"column",gap:8,fontSize:13}}>
-            {[[`${STRAIN_META.A.label} males`,aM.length,STRAIN_META.A.color],[`${STRAIN_META.A.label} females`,aF.length,STRAIN_META.A.color],
-              [`${STRAIN_META.B.label} males`,bM.length,STRAIN_META.B.color],[`${STRAIN_META.B.label} females`,bF.length,STRAIN_META.B.color],
-              ["AB crosses active",matingPairs.filter(p=>p.strain==="AB"&&p.status!=="retired").length,STRAIN_META.AB.color],
-              ["AB in window now",`${abW} mice`,STRAIN_META.AB.color]].map(([l,v,col])=>(
-              <div key={l} style={{padding:"8px 12px",background:C.surf2,borderRadius:8,display:"flex",justifyContent:"space-between"}}>
-                <span style={{color:C.muted}}>{l}</span><span style={{color:col,fontWeight:700}}>{v}</span>
+          <div style={{fontSize:13,fontWeight:700,color:C.txt,marginBottom:4}}>Parent Strain Stock <span style={{fontWeight:400,color:C.muted}}>— mice, not cages</span></div>
+          <div style={{fontSize:11,color:C.muted,marginBottom:12,lineHeight:1.6}}>
+            <b>Breedable</b> applies the first-mating rule: proven females {FERT_MIN_WK}–{FERT_MAX_WK}wk,
+            virgin females {FERT_MIN_WK}–{capWk}wk. <b>Soon</b> = under {FERT_MIN_WK}wk now, in window within {SOON_WK} weeks.
+          </div>
+          <div style={{overflowX:"auto"}}>
+            <table style={{width:"100%",borderCollapse:"collapse"}}>
+              <thead><tr>
+                <Th>Strain</Th><Th style={{textAlign:"center"}}>Sex</Th>
+                <Th style={{textAlign:"center"}}>Total</Th>
+                <Th style={{textAlign:"center"}}>In window</Th>
+                <Th style={{textAlign:"center"}}>Breedable</Th>
+                <Th style={{textAlign:"center"}}>Soon</Th>
+              </tr></thead>
+              <tbody>
+                {snap.map(r=>(
+                  <tr key={r.st+r.sx}>
+                    <Td><span style={{color:STRAIN_META[r.st].color,fontWeight:700,fontStyle:"italic"}}><StrainName strain={r.st}/></span></Td>
+                    <Td style={{textAlign:"center"}}>{r.sx==="F"?"♀":"♂"}</Td>
+                    <Td style={{textAlign:"center"}}><Num v={r.total} col={C.muted}/></Td>
+                    <Td style={{textAlign:"center"}}><Num v={r.inWin}/></Td>
+                    <Td style={{textAlign:"center"}}><Num v={r.ready} col={r.ready?C.success:C.muted}/></Td>
+                    <Td style={{textAlign:"center"}}><Num v={r.soon?`+${r.soon}`:"—"} col={r.soon?C.warn:C.muted}/></Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div style={{display:"flex",gap:8,marginTop:14,flexWrap:"wrap"}}>
+            {[["AB crosses active",matingPairs.filter(p=>p.strain==="AB"&&p.status!=="retired").length],
+              [`${STRAIN_META.AB.label} in window now`,`${abW} mice`]].map(([l,v])=>(
+              <div key={l} style={{flex:1,minWidth:150,padding:"8px 12px",background:C.surf2,borderRadius:8,display:"flex",justifyContent:"space-between",gap:10,fontSize:12}}>
+                <span style={{color:C.muted}}>{l}</span><span style={{color:STRAIN_META.AB.color,fontWeight:700}}>{v}</span>
               </div>
             ))}
           </div>
@@ -3045,7 +3222,6 @@ function Planner({cages, matingPairs}) {
           <div>{renderMd(result)}</div>
         </Card>
       )}
-      <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 }
@@ -3076,7 +3252,7 @@ function Costs({cages}) {
   const tips = useMemo(()=>{
     const t=[];
     const past=cages.filter(c=>c.strain==="AB"&&c.status==="active"&&weeksOld(c.dob)>10);
-    if(past.length) t.push({warn:true,msg:`${past.length} Apcfl/fl/Cdx2Cre cage(s) are past the 10-week window. Retiring saves ~$${past.length*7}/week.`,save:past.length*7});
+    if(past.length) t.push({warn:true,msg:`${past.length} Apcfl/+;Cdx2Cre cage(s) are past the 10-week window. Retiring saves ~$${past.length*7}/week.`,save:past.length*7});
     const old=cages.filter(c=>weeksOld(c.dob)>=35&&!["euthanized","retired"].includes(c.status));
     if(old.length) t.push({warn:true,msg:`${old.length} cage(s) ≥35 weeks old — consider scheduling euthanasia.`,save:old.length*30});
     if(!t.length) t.push({warn:false,msg:"Colony looks cost-efficient — no immediate savings identified.",save:0});
@@ -3090,7 +3266,7 @@ function Costs({cages}) {
           <div style={{fontWeight:700,fontSize:13,color:C.txt,marginBottom:14}}>Monthly Cage-Day Costs</div>
           <table style={{width:"100%",borderCollapse:"collapse"}}>
             <thead><tr>
-              <Th>Month</Th><Th><i>Apc</i><sup>fl/fl</sup></Th><Th><i>Cdx2</i><sup>Cre</sup></Th><Th><i>Apc</i><sup>fl/fl</sup>/<i>Cdx2</i><sup>Cre</sup></Th><Th>Total (cage-days)</Th><Th>Cost</Th>
+              <Th>Month</Th><Th><i>Apc</i><sup>fl/+</sup></Th><Th><i>Cdx2</i><sup>Cre</sup></Th><Th><i>Apc</i><sup>fl/+</sup>/<i>Cdx2</i><sup>Cre</sup></Th><Th>Total (cage-days)</Th><Th>Cost</Th>
             </tr></thead>
             <tbody>
               {months.map(m=>(
@@ -3253,6 +3429,18 @@ function SettingsPanel({settings, setSettings, litters,
             <div><Label>Min female cages per strain</Label><Input type="number" value={settings.minFemales} onChange={set("minFemales")} style={{width:"100%"}}/></div>
           </div>
         </Card>
+        <Card>
+          <div style={{fontWeight:700,fontSize:13,color:C.txt,marginBottom:4}}>Breeding Rules</div>
+          <div style={{fontSize:11,color:C.muted,marginBottom:14,lineHeight:1.6}}>
+            Used by the Planner when it works out how many females can be bred at once.
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+            <div><Label>Max females per harem</Label><Input type="number" min={1} max={3} value={settings.maxHaremFemales ?? 2} onChange={set("maxHaremFemales")} style={{width:"100%"}}/>
+              <div style={{fontSize:10,color:C.muted,marginTop:4}}>Per proven male; capped at 3, since the cage limit of 4 includes him. Virgin males take one female only.</div></div>
+            <div><Label>First-mating age cap (weeks)</Label><Input type="number" min={1} value={settings.firstMatingMaxWeeks ?? 15} onChange={set("firstMatingMaxWeeks")} style={{width:"100%"}}/>
+              <div style={{fontSize:10,color:C.muted,marginTop:4}}>Females that have never littered are not paired for the first time past this age.</div></div>
+          </div>
+        </Card>
         {upcoming.length>0 && (
           <Card>
             <div style={{fontWeight:700,fontSize:13,color:C.txt,marginBottom:10,display:"flex",alignItems:"center",gap:8}}>
@@ -3356,8 +3544,14 @@ function SettingsPanel({settings, setSettings, litters,
 }
 
 /* ═══════════════════════════ EXPORT / IMPORT ══════════════════════ */
-const STRAIN_DISPLAY = {A:"Apcfl/fl", B:"Cdx2Cre", AB:"Apcfl/fl-Cdx2Cre"};
-const STRAIN_CODE    = {"Apcfl/fl":"A","Cdx2Cre":"B","Apcfl/fl-Cdx2Cre":"AB",A:"A",B:"B",AB:"AB"};
+const STRAIN_DISPLAY = {A:"Apcfl/+", B:"Cdx2Cre", AB:"Apcfl/+;Cdx2Cre"};
+const STRAIN_CODE    = {
+  "Apcfl/+":"A", "Cdx2Cre":"B", "Apcfl/+;Cdx2Cre":"AB",
+  // legacy spellings from backups written before the fl/fl → fl/+ correction
+  "Apcfl/fl":"A", "Apcfl/fl-Cdx2Cre":"AB", "Apcfl/fl/Cdx2Cre":"AB", "Apcfl/fl / Cdx2Cre":"AB",
+  "Apcfl/+-Cdx2Cre":"AB", "Apcfl/+/Cdx2Cre":"AB",
+  A:"A", B:"B", AB:"AB",
+};
 const strainDisp = s => STRAIN_DISPLAY[s] || s;
 const strainCode = s => STRAIN_CODE[s] || s;
 
@@ -3499,7 +3693,7 @@ function doImport(file, setters, onResult=()=>{}) {
       const settings = {};
       settingsRows.forEach(r=>{
         const k=r.key, v=r.value;
-        if(["weanAlertDays","ageOutWeeks","minMales","minFemales"].includes(k)) settings[k]=Number(v);
+        if(["weanAlertDays","ageOutWeeks","minMales","minFemales","maxHaremFemales","firstMatingMaxWeeks"].includes(k)) settings[k]=Number(v);
         else if(["notifyWeaning","notifyAgeOut","notifyLowColony","notifyCost"].includes(k)) settings[k]=v==="true"||v===true;
         else settings[k]=v;
       });
@@ -3589,7 +3783,7 @@ export default function App() {
     if(d.experiments)  setExperiments(d.experiments);
     if(d.auditLog)     setAuditLog(d.auditLog);
     if(d.archivedLogs) setArchivedLogs(d.archivedLogs);
-    if(d.settings)     setSettings(d.settings);
+    if(d.settings)     setSettings({...INIT_SETTINGS, ...d.settings});
   },[]);
 
   /* ── Roll the clock forward while the tab stays open ──
@@ -3761,6 +3955,7 @@ export default function App() {
            nav scrolls horizontally rather than wrapping into an unusable pile, and wide
            tables scroll inside their card instead of pushing the page sideways. */
         @media (max-width: 860px) {
+          .cos-planrow{grid-template-columns:1fr !important}
           .cos-header   { padding: 0 12px !important; }
           .cos-headrow  { height:auto !important; flex-wrap:wrap; row-gap:6px; padding:8px 0; }
           .cos-nav      { order:3; width:100%; overflow-x:auto; padding-bottom:3px;
@@ -3786,7 +3981,7 @@ export default function App() {
           <div style={{display:"flex",alignItems:"center",gap:8}}>
             <MouseIcon size={20} color={C.txt}/>
             <span style={{fontWeight:800,fontSize:14,color:C.txt,letterSpacing:-.5}}>ColonyOS</span>
-            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.2.0</span>
+            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.3.0</span>
             {loaded && !githubPat && (
               <span role="status" aria-live="polite" style={{fontSize:10,color:storageOk?C.success:C.muted,marginLeft:2}}>
                 {storageOk?"● Saved":"● Local only"}
@@ -3872,7 +4067,7 @@ export default function App() {
         {tab==="breeding"    && <Breeding    cages={liveCages} litters={litters} matingPairs={matingPairs} setLitters={setLitters} setMatingPairs={setMatingPairs} setCages={setCages} addLog={addLog}/>}
         {tab==="lineage"     && <LineageView cages={liveCages} litters={litters}/>}
         {tab==="experiments" && <ExperimentsView experiments={experiments} cages={liveCages} setExperiments={setExperiments} setCages={setCages} addLog={addLog}/>}
-        {tab==="planner"     && <Planner     cages={liveCages} matingPairs={matingPairs}/>}
+        {tab==="planner"     && <Planner     cages={liveCages} matingPairs={matingPairs} settings={settings}/>}
         {tab==="costs"       && <Costs       cages={liveCages}/>}
         {tab==="settings"    && <SettingsPanel
             settings={settings} setSettings={setSettings} litters={litters} setLitters={setLitters}
