@@ -1,6 +1,6 @@
 # ColonyOS — Technical Manual
 
-**Version:** 3.3.0  
+**Version:** 3.3.1  
 **Last updated:** 1 December 2026  
 **Audience:** Lab manager / colony editor  
 **App URL:** https://shreythaker.github.io/ColonyOS/
@@ -355,7 +355,9 @@ The Planner then **trims** to what the target actually needs. It deliberately co
 
 **Direct plan** — current stock is sufficient:
 - Verdict with the earliest feasible start date and what gates it
-- Named matings (DLAR cage number, age, proven flag), harems and pairs
+- Named matings, harems and pairs, each animal given as
+  `DLAR-id (sex, age, proven)` — sex is colour-coded, **blue M** and **pink F**, so the
+  two sides of a pairing read apart at a glance at the rack
 - Week-by-week timeline, each milestone given as a **date range**
 - Expected yield against the target, with a shortfall warning
 - Cost estimate for mating and offspring cages
@@ -763,6 +765,14 @@ grading a date you supply. See [Planner](#8-planner) for the full rules. In summ
 
 New in Settings: **max females per harem** (default 2, clamped to 3) and **first-mating age
 cap** (default 15 weeks).
+
+### 3.3.1 (same day)
+Presentation only. Every animal in a plan now carries its sex beside the cage id as a
+colour-coded letter (blue **M**, pink **F**), which is what makes a pairing line readable
+without cross-checking the Colony tab. Three pieces of now-redundant chrome were dropped
+from the Planner: the "mice, not cages" subtitle, the explanatory note under the
+**Estimate Timeline** button, and the last hardcoded "AB" label, which now uses the strain
+name like everything else.
 
 ### Proven-breeder detection fixed
 Females that had littered before the born-handler wrote the proven flag were still being

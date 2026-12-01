@@ -2971,10 +2971,12 @@ function Planner({cages, matingPairs, settings}) {
 
     const L = [];
     const nameOf = c => c.dlarId || c.id;
-    const tag    = (c,w) => `${nameOf(c)} (${ageAtWk(c,w)}wk${isProven(c)?", proven":""})`;
+    // Sex rides through the plain-text plan as an @M@/@F@ marker and is turned into a
+    // coloured letter by renderMd — see withSex.
+    const tag    = (c,w) => `${nameOf(c)} (@${c.sex}@, ${ageAtWk(c,w)}wk${isProven(c)?", proven":""})`;
     // Cage-level tag: states how many animals the cage holds, so a mouse count and the
     // cage list beside it reconcile instead of looking like a contradiction.
-    const tagN   = (c,w) => `${nameOf(c)}${c.mouseCount>1?` ×${c.mouseCount}`:""} (${ageAtWk(c,w)}wk${isProven(c)?", proven":""})`;
+    const tagN   = (c,w) => `${nameOf(c)}${c.mouseCount>1?` ×${c.mouseCount}`:""} (@${c.sex}@, ${ageAtWk(c,w)}wk${isProven(c)?", proven":""})`;
     const line   = (m,w) => `  - ${m.females.length>1?"Harem":"Pair"} ${tag(m.male,w)} × ${m.females.map(f=>tag(f,w)).join(" + ")}`;
 
     L.push("### Requirement");
@@ -3127,6 +3129,16 @@ function Planner({cages, matingPairs, settings}) {
     setResult(L.join("\n"));
   };
 
+  /* Blue for males, pink for females — read at a glance against the cage id, which is
+     what matters when the pairing is being set up at the rack. */
+  const SEX_COLOR = {M:"#60a5fa", F:C.pink};
+  const withSex = txt => txt.split(/(@[MF]@)/).map((part,k)=>{
+    const m = /^@([MF])@$/.exec(part);
+    return m
+      ? <b key={k} style={{color:SEX_COLOR[m[1]]}}>{m[1]}</b>
+      : <span key={k}>{part}</span>;
+  });
+
   const renderMd = txt => txt.split("\n").map((line,i)=>{
     if(line.startsWith("###")) return <div key={i} style={{fontWeight:700,fontSize:14,color:STRAIN_META.AB.color,marginTop:18,marginBottom:6,borderBottom:`1px solid ${C.bdr}`,paddingBottom:4}}>{line.replace("###","").trim()}</div>;
     if(!line.trim()) return <div key={i} style={{height:5}}/>;
@@ -3137,11 +3149,11 @@ function Planner({cages, matingPairs, settings}) {
       return (
         <div key={i} style={{paddingLeft:14+depth*18,display:"flex",gap:8,fontSize:13,lineHeight:1.7,
           color:warn?C.danger:undefined}}>
-          <span style={{color:warn?C.danger:C.muted}}>{depth?"◦":"•"}</span><span>{body}</span>
+          <span style={{color:warn?C.danger:C.muted}}>{depth?"◦":"•"}</span><span>{withSex(body)}</span>
         </div>
       );
     }
-    return <div key={i} style={{fontSize:13,lineHeight:1.7}}>{line}</div>;
+    return <div key={i} style={{fontSize:13,lineHeight:1.7}}>{withSex(line)}</div>;
   });
 
   const Num = ({v,col}) => <span style={{fontFamily:"'IBM Plex Mono',monospace",fontWeight:700,color:col||C.txt}}>{v}</span>;
@@ -3169,14 +3181,10 @@ function Planner({cages, matingPairs, settings}) {
             <button onClick={run} style={btn({background:STRAIN_META.AB.color+"cc",color:"#fff",justifyContent:"center",padding:"10px 18px"})}>
               <Zap size={14}/>Estimate Timeline
             </button>
-            <div style={{fontSize:11,color:C.muted,lineHeight:1.6}}>
-              The start date is calculated, not chosen: the planner finds the earliest week
-              enough eligible females exist at once.
-            </div>
           </div>
         </Card>
         <Card>
-          <div style={{fontSize:13,fontWeight:700,color:C.txt,marginBottom:4}}>Parent Strain Stock <span style={{fontWeight:400,color:C.muted}}>— mice, not cages</span></div>
+          <div style={{fontSize:13,fontWeight:700,color:C.txt,marginBottom:4}}>Parent Strain Stock</div>
           <div style={{fontSize:11,color:C.muted,marginBottom:12,lineHeight:1.6}}>
             <b>Breedable</b> applies the first-mating rule: proven females {FERT_MIN_WK}–{FERT_MAX_WK}wk,
             virgin females {FERT_MIN_WK}–{capWk}wk. <b>Soon</b> = under {FERT_MIN_WK}wk now, in window within {SOON_WK} weeks.
@@ -3205,7 +3213,7 @@ function Planner({cages, matingPairs, settings}) {
             </table>
           </div>
           <div style={{display:"flex",gap:8,marginTop:14,flexWrap:"wrap"}}>
-            {[["AB crosses active",matingPairs.filter(p=>p.strain==="AB"&&p.status!=="retired").length],
+            {[[`${STRAIN_META.AB.label} crosses active`,matingPairs.filter(p=>p.strain==="AB"&&p.status!=="retired").length],
               [`${STRAIN_META.AB.label} in window now`,`${abW} mice`]].map(([l,v])=>(
               <div key={l} style={{flex:1,minWidth:150,padding:"8px 12px",background:C.surf2,borderRadius:8,display:"flex",justifyContent:"space-between",gap:10,fontSize:12}}>
                 <span style={{color:C.muted}}>{l}</span><span style={{color:STRAIN_META.AB.color,fontWeight:700}}>{v}</span>
@@ -3981,7 +3989,7 @@ export default function App() {
           <div style={{display:"flex",alignItems:"center",gap:8}}>
             <MouseIcon size={20} color={C.txt}/>
             <span style={{fontWeight:800,fontSize:14,color:C.txt,letterSpacing:-.5}}>ColonyOS</span>
-            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.3.0</span>
+            <span style={{fontSize:10,color:C.muted,background:C.surf2,padding:"2px 7px",borderRadius:20,border:`1px solid ${C.bdr2}`}}>v3.3.1</span>
             {loaded && !githubPat && (
               <span role="status" aria-live="polite" style={{fontSize:10,color:storageOk?C.success:C.muted,marginLeft:2}}>
                 {storageOk?"● Saved":"● Local only"}

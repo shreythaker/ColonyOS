@@ -1,11 +1,11 @@
 # ColonyOS — Viewer Guide
 
 **App URL:** https://shreythaker.github.io/ColonyOS/
-**App version:** 3.3.0 · **Guide updated:** 1 December 2026
+**App version:** 3.3.1 · **Guide updated:** 1 December 2026
 
 This guide is for lab members who want to check on the colony. You don't need an account or password — just open the link and the latest data loads automatically. It works on a phone as well as a computer.
 
-> **Checking the version:** the number next to the ColonyOS name in the top-left corner should read **v3.3.0**. If it shows something older, do a hard refresh (**Ctrl + Shift + R**, or **Cmd + Shift + R** on a Mac).
+> **Checking the version:** the number next to the ColonyOS name in the top-left corner should read **v3.3.1**. If it shows something older, do a hard refresh (**Ctrl + Shift + R**, or **Cmd + Shift + R** on a Mac).
 
 ---
 
@@ -168,7 +168,9 @@ Enter how many cross mice an experiment needs and which sex. The Planner works o
 **when** you could have them:
 
 - The earliest date the colony could start the matings, and what is holding it up
-- Which specific cages to pair, and which to put together as a harem
+- Which specific cages to pair, and which to put together as a harem — each animal is
+  listed as its cage card number followed by sex, age and whether it has bred before,
+  with a blue **M** or pink **F** for the sex
 - A week-by-week timeline through to the end of the 4–10 week study window
 - An estimated housing cost
 

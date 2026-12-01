@@ -7,7 +7,7 @@ lucide-react icons and the xlsx library.
 
 **Entry point:** `colonyos/src/App.jsx` (single-file app, ~3,600 lines, 45 components)
 **Live app:** https://shreythaker.github.io/ColonyOS/
-**Current version:** v3.3.0 (the version badge is rendered in the header — bump it when deploying)
+**Current version:** v3.3.1 (the version badge is rendered in the header — bump it when deploying)
 
 **In active production use since May 2026.** The data in `data/colony.json` is real colony
 data, not demo data. Treat changes to persistence, sync, or import/export as touching live
